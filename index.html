@@ -3212,7 +3212,7 @@ function zeigeStart(){
     <li><b>Abrufen statt lesen.</b> Wer sich erinnern muss, behält länger als nach erneutem Lesen.</li>
     <li><b>Mit Pausen wiederholen.</b> Karten kommen nach 1, 3 und 7 Tagen wieder.</li>
     <li><b>Sicher oder geraten?</b> Fehler, bei denen du dir sicher warst, merkst du dir nach der Korrektur besonders gut.</li>
-    <li><b>Fehler sind erlaubt.</b> Falsche Karten kommen in der Runde noch einmal, bis sie sitzen.</li>
+    <li><b>Fehler sind erlaubt.</b> Am Ende jeder Runde kannst du die falschen Häppchen direkt noch einmal üben.</li>
     <li><b>Kein Tageslimit.</b> Sind alle fälligen Häppchen geschafft, lernst du mit „Weiterlernen“ so lange weiter, wie du willst. Zuerst kommen die Häppchen, die noch nicht sitzen.</li></ul>`);
 }
 
@@ -3255,7 +3255,7 @@ function starteRunde(t, frei){
   if (!pool.length) return zeigeThema(t);
   pool = entzerre(mische(pool));
   if (!frei && Object.keys(st.karten).length===0) pool.slice(0,E.rateFragen).forEach(k=>k._rate=true);
-  R = {t, frei, queue:pool.map(k=>({k, versuch:1})), gesamt:pool.length, erledigt:0, erst:{}, ueber:0};
+  R = {t, frei, alle:pool, queue:pool.map(k=>({k, versuch:1})), gesamt:pool.length, erledigt:0, erst:{}, ueber:0};
   zeigeKarte();
 }
 function zeigeKarte(){
@@ -3283,7 +3283,7 @@ function planeExtra(k, erg){
 function fertig(k, erg, info){
   const eintrag=R.queue[0];
   if (!(k._id in R.erst)) { R.erst[k._id]=erg; if (info.ueber) R.ueber++; if (R.frei==='extra') planeExtra(k, erg); else if (!R.frei) plane(k, erg); }
-  const wieder = erg!=='richtig' && eintrag.versuch < E.maxVersuche;
+  const wieder = false;
   $('#karte').classList.add('zu-ende');
   const titel = info.titel || {richtig:'Richtig!', halb:'Fast!', falsch:'Noch nicht.'}[erg];
   $('#rueck').innerHTML = `<div class="fb glas ${erg}">${info.ueber?'<p class="ub">Überraschung! Du warst dir sicher. Genau das merkt man sich jetzt besonders gut.</p>':''}<p class="ft">${esc(titel)}</p>${info.loesung?`<p class="fl">${esc(info.loesung)}</p>`:''}${k.erklaerung?`<p class="fe">${esc(k.erklaerung)}</p>`:''}${wieder?'<p class="fw">Kommt am Ende der Runde noch einmal.</p>':''}<button class="haupt" id="weiter">Weiter</button></div>`;
@@ -3292,17 +3292,25 @@ function fertig(k, erg, info){
   try { w.focus({preventScroll:true}); } catch(e){}
   setTimeout(()=>{ try { $('#rueck').scrollIntoView({block:'nearest',behavior:'smooth'}); } catch(e){} }, 60);
 }
+function starteFehler(t, liste){
+  const pool = entzerre(mische(liste.map(k=>Object.assign({}, k, {_rate:false}))));
+  R = {t, frei:'fehler', alle:pool, queue:pool.map(k=>({k, versuch:1})), gesamt:pool.length, erledigt:0, erst:{}, ueber:0};
+  zeigeKarte();
+}
 function zeigeEnde(){
   const t=R.t, w=Object.values(R.erst), r=w.filter(x=>x==='richtig').length, more=faellig(t).length;
+  const falsche=(R.alle||[]).filter(k=>R.erst[k._id] && R.erst[k._id]!=='richtig'), nf=falsche.length;
+  const bk=nf?'zweit" style="margin-top:10px;text-align:center;font-weight:700':'haupt" style="margin-top:18px';
   app.innerHTML = `<header class="kopf wrap"><div class="kopfzeile"><button class="zurueck" id="zur">‹ ${esc(t.titel)}</button></div></header>
   <main class="wrap stapel"><section class="ende glas"><h2>Runde geschafft!</h2><p class="gross">${r}/${R.gesamt}</p><p>beim ersten Versuch richtig</p>${R.ueber?`<p class="leise">${R.ueber} Überraschung${R.ueber>1?'en':''}: Die merkst du dir jetzt besonders gut.</p>`:''}
-  <p class="leise">${R.frei==='extra'?'Zusatzrunde: Fehler kommen morgen wieder, sonst bleibt dein Plan gleich.':R.frei?'Freie Runde: Dein Wiederholungsplan bleibt gleich.':'Die Häppchen kommen nach 1, 3 und 7 Tagen wieder. Du kannst gleich weiterlernen.'}</p>
-  ${more?`<button class="haupt" id="nochmal" style="margin-top:18px">Nächste Runde · ${Math.min(more,E.rundeGroesse)} Häppchen</button>`:`<button class="haupt" id="extra" style="margin-top:18px">Weiterlernen · ${Math.min(E.rundeGroesse,t.karten.length)} Häppchen</button>`}<button class="zweit" id="ueb" style="margin-top:10px;text-align:center;font-weight:700">Fertig</button></section>
+  <p class="leise">${R.frei==='fehler'?'Fehler-Runde: Dein Wiederholungsplan bleibt gleich, die Häppchen kommen morgen wieder.':R.frei==='extra'?'Zusatzrunde: Fehler kommen morgen wieder, sonst bleibt dein Plan gleich.':R.frei?'Freie Runde: Dein Wiederholungsplan bleibt gleich.':'Die Häppchen kommen nach 1, 3 und 7 Tagen wieder. Du kannst gleich weiterlernen.'}</p>
+  ${nf?`<p class="fett" style="margin:18px 0 0">Möchtest du ${nf===1?'das falsche Häppchen':'die '+nf+' falschen Häppchen'} aus dieser Runde nochmal machen?</p><button class="haupt" id="fehler" style="margin-top:12px">Ja, nochmal üben</button>`:''}${more?`<button class="${bk}" id="nochmal">${nf?'Nein, weiter: ':''}Nächste Runde · ${Math.min(more,E.rundeGroesse)} Häppchen</button>`:`<button class="${bk}" id="extra">${nf?'Nein, weiter: ':''}Weiterlernen · ${Math.min(E.rundeGroesse,t.karten.length)} Häppchen</button>`}<button class="zweit" id="ueb" style="margin-top:10px;text-align:center;font-weight:700">Fertig</button></section>
   <section class="glas panel"><h2>Deine Kann-Sätze</h2>${ksListe(t)}</section></main>`;
   $('#zur').onclick=()=>zeigeThema(t);
   if ($('#ueb')) $('#ueb').onclick=()=>zeigeThema(t);
   if ($('#nochmal')) $('#nochmal').onclick=()=>starteRunde(t,false);
   if ($('#extra')) $('#extra').onclick=()=>starteRunde(t,'extra');
+  if ($('#fehler')) $('#fehler').onclick=()=>starteFehler(t, falsche);
 }
 
 /* ===== Kartentypen ===== */
