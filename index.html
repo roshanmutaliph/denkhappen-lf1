@@ -1,0 +1,3444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#103f5d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Denkhappen">
+<title>Denkhappen</title>
+<style>
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2')}
+</style>
+<style>
+/* VOICE  Lernen im Alltag: ruhig, aufgeräumt, ermutigend
+   IDEA   Glaskarten über einem ruhigen JDBK-Blau: eine Karte = eine Aufgabe
+   PICTURE Die aktuelle Aufgabenkarte, groß und mittig
+   COLOUR JDBK-Dunkelblau #103f5d als Verlauf, Milchglas-Flächen, JDBK-Gelb #f2a900 für die Hauptaktion; Grün/Orange/Rot nur für Rückmeldung
+   TYPE   Atkinson Hyperlegible (für Lesbarkeit entwickelt), vier Größen
+   LAYOUT Eine Spalte (620px, auf großen Displays 780px); Handy: volle Breite, daumengroße Knöpfe */
+:root{--h1:#103f5d;--h2:#0a2c43;--h3:#1d6a94;--blau:#103f5d;--glas:rgba(255,255,255,.86);--glasrand:rgba(255,255,255,.8);--ink:#14202b;--leise:#47566a;--linie:rgba(16,63,93,.13);--gelb:#f2a900;--ok:#0b6b3e;--okbg:rgba(222,245,232,.96);--no:#b3261e;--nobg:rgba(253,231,230,.96);--mid:#8a4f00;--midbg:rgba(255,242,214,.96);--feld:rgba(255,255,255,.72);--feldrand:rgba(16,63,93,.24);--pill:rgba(16,63,93,.09);--schatten:inset 0 1px 0 rgba(255,255,255,.7),0 20px 44px rgba(3,20,33,.3)}
+.nacht{--h1:#0b2536;--h2:#051320;--h3:#134262;--blau:#9ad0ef;--glas:rgba(17,42,61,.74);--glasrand:rgba(255,255,255,.14);--ink:#eef4f8;--leise:#b6c6d3;--linie:rgba(255,255,255,.12);--ok:#74deaa;--okbg:rgba(18,78,50,.78);--no:#ffa29c;--nobg:rgba(98,28,28,.75);--mid:#ffc872;--midbg:rgba(88,62,12,.75);--feld:rgba(255,255,255,.06);--feldrand:rgba(255,255,255,.22);--pill:rgba(154,208,239,.14);--schatten:inset 0 1px 0 rgba(255,255,255,.07),0 20px 44px rgba(0,0,0,.5)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--h2);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 620px at 88% -12%,var(--h3),transparent 62%),radial-gradient(760px 560px at -12% 108%,rgba(46,128,168,.38),transparent 62%),linear-gradient(165deg,var(--h1),var(--h2))}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{min-height:100%;display:flex;flex-direction:column;padding:0 max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.wrap,.buehne,.rkopf{width:100%;max-width:620px;margin:0 auto}
+.glas{background:var(--glas);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);border:1px solid var(--glasrand);border-radius:22px;box-shadow:var(--schatten)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glas{background:#e6eef3}.nacht .glas{background:#122c40}}
+.leise{color:var(--leise);font-weight:400}
+.stapel{display:grid;gap:16px}
+
+/* Kopf */
+.kopf{padding:max(26px,env(safe-area-inset-top)) 0 20px;color:#fff}
+.kopfzeile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.kopf h1{font-size:clamp(34px,8vw,50px);line-height:1.05;letter-spacing:-.02em;margin:6px 0 0}
+.unter{margin:8px 0 0;font-size:18px;color:rgba(255,255,255,.88)}
+.zurueck{background:none;border:0;color:#fff;padding:10px 0;min-height:44px;font-weight:700}
+.pill{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-weight:700;font-size:15px}
+
+/* Übersicht */
+.themen{display:grid;gap:14px}
+.thema{display:block;width:100%;text-align:left;padding:20px 20px 18px;color:var(--ink);transition:transform .15s}
+.thema:active{transform:scale(.985)}
+.tkopf{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.tt{font-weight:700;font-size:23px;line-height:1.2}
+.badge{flex:none;font-size:14px;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--gelb);color:#1a1a1a;white-space:nowrap}
+.badge.leer{background:var(--okbg);color:var(--ok)}
+.tb{display:block;color:var(--leise);margin-top:4px}
+.balken{display:block;height:8px;border-radius:5px;background:var(--linie);margin:14px 0 6px;overflow:hidden}
+.balken i{display:block;height:100%;background:var(--ok);border-radius:5px;transition:width .4s}
+.tm{font-size:15px;color:var(--leise)}
+.fuss{color:rgba(255,255,255,.8);font-size:14px;margin:18px 0 0;text-align:center}
+
+/* Themenseite */
+.heute{padding:24px 22px;text-align:center}
+.heute .gross{margin:0}
+.heute-t{margin:4px 0 18px;font-size:18px}
+.fett{font-weight:700;font-size:21px;margin:4px 0 6px}
+.panel{padding:20px 20px 22px}
+.panel h2{font-size:19px;margin:0 0 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ks{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.ks li{font-size:16px;line-height:1.4;padding-top:14px;border-top:1px solid var(--linie)}
+.ks li:first-child{border-top:0;padding-top:0}
+.ks .balken{margin:8px 0 3px;height:6px}
+.ks small{font-size:14px;color:var(--leise)}
+.haupt{display:block;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--gelb);color:#1a1a1a;font-weight:700;font-size:19px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px rgba(120,80,0,.3)}
+.haupt:active{transform:translateY(1px)}
+.zweit{display:grid;gap:2px;width:100%;text-align:left;min-height:56px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--feldrand);background:var(--feld);color:var(--ink)}
+.zweit span{font-size:14px;color:var(--leise);overflow-wrap:anywhere}
+.zweit.gefahr b{color:var(--no)}
+.optliste{display:grid;gap:10px}
+
+/* Fenster */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:end center;padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:rgba(3,15,25,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:ein .2s ease-out}
+.sheet{width:100%;max-width:540px;max-height:86vh;overflow:auto;padding:20px 22px 22px;animation:rein .22s ease-out}
+.sheetkopf{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sheetkopf h2{font-size:22px;margin:0}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--feldrand);background:var(--feld);font-size:18px}
+.infol{margin:0;padding-left:20px}.infol li{margin-bottom:10px}
+@keyframes ein{from{opacity:0}}
+@media (min-width:700px){.modal{place-items:center}}
+
+/* Runde */
+.rkopf{display:flex;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) 0 14px;color:#fff}
+.zu{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font-size:18px;line-height:1}
+.fort{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}
+.fort i{display:block;height:100%;background:var(--gelb);border-radius:6px;transition:width .35s}
+.zahl{flex:none;font-variant-numeric:tabular-nums;font-weight:700;min-width:3.2em;text-align:right}
+.karte{padding:18px 20px 22px;animation:rein .28s ease-out}
+@keyframes rein{from{transform:translateY(14px);opacity:0}}
+.karte.zu-ende #inhalt{pointer-events:none}
+.kmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--leise);margin-bottom:14px}
+.typ{display:inline-flex;padding:4px 11px;border-radius:999px;background:var(--pill);color:var(--blau);font-weight:700;font-size:14px}
+.rate{background:rgba(242,169,0,.18);border:1px solid rgba(242,169,0,.55);border-radius:12px;padding:8px 12px;font-size:15px;margin:0 0 14px}
+.nochmal{font-size:14px;color:var(--mid);font-weight:700;margin:0 0 8px}
+.frage{font-size:clamp(22px,5.4vw,28px);line-height:1.25;margin:0 0 18px;letter-spacing:-.01em}
+.fall{background:var(--feld);border:1px solid var(--feldrand);border-radius:14px;padding:12px 15px;margin:0 0 14px}
+.hinweis{color:var(--leise);font-size:15px;margin:-8px 0 14px}
+.opts{display:grid;gap:10px}
+.opt,.pk,.rk,.kachel,.zwei button,.drei button{border:1.5px solid var(--feldrand);background:var(--feld);color:var(--ink);transition:border-color .15s,background .15s}
+.opt{display:block;width:100%;text-align:left;min-height:56px;padding:13px 16px;border-radius:14px;line-height:1.3}
+@media (hover:hover){.opt:hover,.pk:hover,.rk:hover,.kachel:hover,.korb:hover{border-color:var(--blau)}}
+.opt.gewaehlt,.pk.gewaehlt{border-color:var(--blau);box-shadow:inset 0 0 0 2px var(--blau)}
+.ok{border-color:var(--ok)!important;background:var(--okbg)!important;box-shadow:none!important}
+.nein{border-color:var(--no)!important;background:var(--nobg)!important;box-shadow:none!important}
+.sicher{margin-top:18px;padding-top:16px;border-top:1px solid var(--linie)}.sicher p{margin:0 0 10px;font-weight:700}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.zwei button,.drei button{min-height:56px;border-radius:14px;font-weight:700;padding:8px 6px;line-height:1.2}
+.drei [data-r=richtig],.ja-b{color:var(--ok)!important;border-color:var(--ok)!important}
+.drei [data-r=halb]{color:var(--mid)!important}
+.drei [data-r=falsch],.nein-b{color:var(--no)!important;border-color:var(--no)!important}
+.denk{color:var(--leise);margin:-8px 0 18px}
+.loesung{font-size:20px;font-weight:700;background:var(--feld);border:1px solid var(--feldrand);border-radius:14px;padding:13px 15px;margin:0 0 16px}
+.selbst{font-weight:700;margin:0 0 10px}
+.wischfeld{overflow:hidden;padding:4px 10px 16px;margin:0 -10px}
+.wkarte{background:var(--feld);border:1.5px solid var(--feldrand);border-radius:18px;padding:24px 20px;font-size:22px;font-weight:700;line-height:1.3;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;min-height:140px;display:flex;align-items:center;box-shadow:0 8px 20px rgba(3,20,33,.12)}
+.paare{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
+.sp{display:grid;gap:8px;align-content:start}
+.pk{min-height:56px;text-align:left;padding:10px 12px;border-radius:14px;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.wackel{animation:wackel .4s;border-color:var(--no)!important}
+@keyframes wackel{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.raster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.raster .opt{min-height:80px;text-align:center;display:flex;align-items:center;justify-content:center}
+.lsatz{font-size:21px;line-height:2.2;margin:0 0 18px}
+.slot{display:inline-block;min-width:5.5em;min-height:42px;vertical-align:middle;border:0;border-bottom:3px solid var(--blau);background:var(--feld);border-radius:10px 10px 0 0;padding:2px 10px;font-weight:700;font-size:19px;line-height:1.4;color:var(--ink)}
+.kacheln{display:flex;flex-wrap:wrap;gap:10px}
+.kachel{min-height:48px;padding:8px 18px;border-radius:999px;font-weight:700}
+.kachel:disabled{opacity:.28}
+.warum{font-size:20px;margin:20px 0 10px;padding-top:16px;border-top:1px solid var(--linie)}
+.korbziel{text-align:center;padding:18px 12px;border:2px dashed var(--feldrand);border-radius:16px;margin-bottom:14px;background:var(--feld)}
+.kz{font-size:23px;font-weight:700;margin:0;line-height:1.25}
+.kn{font-size:14px;color:var(--leise);margin:4px 0 0}
+.koerbe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.korb{min-height:128px;border-radius:16px;border:2px solid var(--feldrand);background:var(--feld);color:var(--ink);padding:12px 8px;display:flex;flex-direction:column;gap:8px;text-align:center}
+.korb b{font-size:17px;line-height:1.2;color:var(--blau)}
+.inh{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.chip{font-size:13px;padding:3px 8px;border-radius:10px;border:1px solid}
+.reihe{display:grid;gap:10px}
+.rk{display:flex;align-items:center;gap:12px;text-align:left;min-height:58px;padding:10px 14px;border-radius:14px;line-height:1.3}
+.nr{flex:none;width:32px;height:32px;border-radius:50%;border:2px dashed var(--feldrand);display:grid;place-items:center;font-weight:700}
+.rk.gesetzt .nr{background:var(--blau);border:0;color:#fff}
+.nacht .rk.gesetzt .nr{color:#051320}
+
+/* Rückmeldung */
+#rueck{margin-top:14px}
+.fb{padding:18px 20px;animation:rein .22s ease-out}
+.fb.richtig{background:var(--okbg)}.fb.halb{background:var(--midbg)}.fb.falsch{background:var(--nobg)}
+.ft{font-size:23px;font-weight:700;margin:0 0 6px;line-height:1.2}
+.richtig .ft{color:var(--ok)}.halb .ft{color:var(--mid)}.falsch .ft{color:var(--no)}
+.fl{font-weight:700;margin:0 0 6px}.fe{margin:0 0 6px}.fw{font-size:15px;color:var(--leise);margin:0 0 6px}
+.ub{background:var(--gelb);color:#1a1a1a;font-weight:700;border-radius:12px;padding:9px 13px;margin:0 0 12px}
+.fb .haupt{margin-top:14px}
+
+/* Ende */
+.ende{padding:26px 22px;text-align:center}
+.gross{font-size:clamp(58px,16vw,84px);font-weight:700;line-height:1;margin:10px 0 4px;color:var(--blau);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ende h2{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0}
+.ende p{margin:8px 0}
+.ende .ks{text-align:left;margin-top:20px}
+
+/* Große Displays (Smartboard, Beamer) */
+@media (min-width:1100px){body{font-size:19px}.wrap,.buehne,.rkopf{max-width:780px}.frage{font-size:34px}.opt,.rk,.pk{min-height:66px;font-size:21px}.lsatz{font-size:26px}.wkarte{font-size:28px;min-height:180px}.kz{font-size:28px}.haupt{min-height:66px;font-size:22px}.zwei button,.drei button{min-height:64px;font-size:20px}}
+</style>
+</head>
+<body>
+<div id="app"><header class="kopf wrap"><h1>Denkhappen</h1><p class="unter">Wird geladen …</p></header></div>
+
+<script>
+/* =====================================================================
+   BAUKASTEN – HIER WERDEN THEMEN EINGETRAGEN
+   =====================================================================
+   Jedes Thema hat:
+     id            kurzer Name ohne Leerzeichen (z. B. "kaufvertrag").
+                   Link direkt zum Thema: Adresse + #kaufvertrag
+     titel, beschreibung
+     kannSaetze    Liste der Kann-Sätze (Nummer 1, 2, 3 …)
+     karten        Liste der Häppchen. "kann" = Nummer des Kann-Satzes.
+                   Optional "id": dann bleibt der Lernstand erhalten,
+                   auch wenn du später Karten umsortierst.
+
+   KARTENTYPEN (typ) UND IHRE FELDER
+   blitz        frage, antwort, kontrolle:{frage?, optionen:[3], richtig:0}
+   wahl         frage, optionen:[3], richtig (0 = erste Option), erklaerung
+   istdas       fall, frage, optionen:[2–3], richtig, erklaerung
+   folge        fall, frage, optionen:[3], richtig, erklaerung
+   wisch        aussage, wahr:true/false, erklaerung
+   paare        frage, paare:[["Begriff","Erklärung"], …]   (3–4 Paare)
+   ausreisser   frage, begriffe:[4], richtig (= der Ausreißer), erklaerung
+   luecke       text mit {Lösungswort} in Klammern, ablenker:[…], erklaerung
+   warum        frage, optionen:[2–3], richtig, gruende:[3], grundRichtig, erklaerung
+   koerbe       frage, koerbe:["Korb A","Korb B"], begriffe:[["Text",0 oder 1], …]
+   reihenfolge  frage, schritte:[in richtiger Reihenfolge]
+   Faustregel: höchstens 15 Wörter pro Frage, Erklärung in einem Satz.
+   ===================================================================== */
+
+const EINSTELLUNGEN = {
+  rundeGroesse: 12,    // Häppchen pro Runde
+  kontrollQuote: 0.4,  // Anteil der Kontrollfragen nach "Gewusst" (0 bis 1)
+  rateFragen: 2,       // Rate-Fragen in der allerersten Runde eines Themas
+  maxVersuche: 3       // so oft kommt eine Karte in einer Runde höchstens wieder
+};
+
+const THEMEN = [
+ {
+  "id": "berufsausbildung",
+  "titel": "Berufsausbildung",
+  "beschreibung": "Duales System, Ausbildungsvertrag, Rechte und Pflichten, JArbSchG und Gehaltsabrechnung.",
+  "kannSaetze": [
+   "Ich kann den Begriff „duales Ausbildungssystem“ erläutern.",
+   "Ich kann die Begriffe Ausbildungsberufsbild, Ausbildungsrahmenplan und Rahmenlehrplan voneinander unterscheiden und erläutern.",
+   "Ich kann erläutern, wie ein Ausbildungsvertrag zustande kommt und wie er beendet wird sowie seine wesentlichen Inhalte nennen.",
+   "Ich kann analysieren, ob mein Ausbildungsvertrag den Anforderungen der IHK entspricht.",
+   "Ich kann die aus einem Ausbildungsvertrag resultierenden Rechte und Pflichten des Auszubildenden und des Ausbildenden nennen.",
+   "Ich kann meinen Ansprechpartner für Probleme mit dem Ausbildungsbetrieb nennen.",
+   "Ich kann die wesentlichen Inhalte des JArbSchG erläutern.",
+   "Ich kann den Aufbau meiner Gehaltsabrechnung erklären, sowie die Berechnung vom Brutto- zum Nettowert nachvollziehen.",
+   "Ich kann fünf Weiterbildungsmöglichkeiten im Anschluss an die Ausbildung nennen."
+  ],
+  "karten": [
+   {
+    "id": "ba01",
+    "typ": "blitz",
+    "kann": 1,
+    "frage": "Was bedeutet „duales“ Ausbildungssystem?",
+    "antwort": "Ausbildung an zwei Lernorten: praktisch im Betrieb, theoretisch in der Berufsschule.",
+    "kontrolle": {
+     "frage": "Welche zwei Lernorte gehören zum dualen System?",
+     "optionen": [
+      "Ausbildungsbetrieb und Berufsschule",
+      "Berufsschule und IHK",
+      "Ausbildungsbetrieb und Arbeitsagentur"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "ba03",
+    "typ": "koerbe",
+    "kann": 1,
+    "frage": "Wo findet das statt?",
+    "koerbe": [
+     "Ausbildungsbetrieb",
+     "Berufsschule"
+    ],
+    "begriffe": [
+     [
+      "Fahrzeuge im Verkaufsraum präsentieren",
+      0
+     ],
+     [
+      "Unterricht in Lernfeldern",
+      1
+     ],
+     [
+      "Mitarbeit in der Abteilung Gebrauchtwagen",
+      0
+     ],
+     [
+      "Abschlusszeugnis erhalten",
+      1
+     ],
+     [
+      "Berichtsheft vom Ausbilder abzeichnen lassen",
+      0
+     ]
+    ]
+   },
+   {
+    "id": "ba35",
+    "typ": "wisch",
+    "kann": 1,
+    "aussage": "Im dualen System zahlt der Staat die Hälfte der Ausbildungsvergütung.",
+    "wahr": false,
+    "erklaerung": "„Dual“ meint die zwei Lernorte Betrieb und Berufsschule, die Vergütung zahlt der Betrieb."
+   },
+   {
+    "id": "ba04",
+    "typ": "paare",
+    "kann": 2,
+    "frage": "Welches Regelwerk regelt was?",
+    "paare": [
+     [
+      "Ausbildungsordnung",
+      "Berufsbezeichnung, Dauer, Prüfungsanforderungen"
+     ],
+     [
+      "Ausbildungsrahmenplan",
+      "betriebliche Inhalte sachlich und zeitlich gegliedert"
+     ],
+     [
+      "Rahmenlehrplan",
+      "Berufsschule, gegliedert in Lernfelder"
+     ],
+     [
+      "Betrieblicher Ausbildungsplan",
+      "individueller Plan für jeden Azubi"
+     ]
+    ]
+   },
+   {
+    "id": "ba05",
+    "typ": "wahl",
+    "kann": 2,
+    "frage": "Wo steht, was in der Berufsschule unterrichtet wird?",
+    "optionen": [
+     "Im Rahmenlehrplan",
+     "Im Ausbildungsrahmenplan",
+     "Im Ausbildungsberufsbild"
+    ],
+    "richtig": 0,
+    "erklaerung": "Der Rahmenlehrplan verteilt die Schulinhalte in Lernfeldern auf die drei Ausbildungsjahre."
+   },
+   {
+    "id": "ba06",
+    "typ": "istdas",
+    "kann": 2,
+    "fall": "David soll im ersten Jahr auch Verkauf und Werkstattannahme kennenlernen. Er arbeitet aber nur im Lager.",
+    "frage": "Gegen welchen Plan verstößt die Autoland?",
+    "optionen": [
+     "Ausbildungsrahmenplan",
+     "Rahmenlehrplan",
+     "Prüfungsordnung"
+    ],
+    "richtig": 0,
+    "erklaerung": "Der Ausbildungsrahmenplan legt fest, was im Betrieb wann vermittelt werden muss."
+   },
+   {
+    "id": "ba07",
+    "typ": "ausreisser",
+    "kann": 2,
+    "frage": "Was steht nicht in der Ausbildungsordnung?",
+    "begriffe": [
+     "Rahmenlehrplan",
+     "Ausbildungsberufsbild",
+     "Ausbildungsrahmenplan",
+     "Prüfungsanforderungen"
+    ],
+    "richtig": 0,
+    "erklaerung": "Der Rahmenlehrplan gilt für die Berufsschule, die anderen drei stehen in der Ausbildungsordnung."
+   },
+   {
+    "id": "ba36",
+    "typ": "wahl",
+    "kann": 2,
+    "frage": "Welches Regelwerk legt Berufsbezeichnung, Ausbildungsdauer und Prüfungsanforderungen fest?",
+    "optionen": [
+     "Die Ausbildungsordnung",
+     "Das Berufsbildungsgesetz",
+     "Der Ausbildungsrahmenplan"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Ausbildungsordnung gilt je Ausbildungsberuf, der Ausbildungsrahmenplan ist nur ein Teil davon."
+   },
+   {
+    "id": "ba37",
+    "typ": "istdas",
+    "kann": 2,
+    "fall": "Für Azubi Lea steht fest: August bis Oktober Neuwagenverkauf, November bis Januar Werkstattannahme.",
+    "frage": "Welches Regelwerk ist das?",
+    "optionen": [
+     "Betrieblicher Ausbildungsplan",
+     "Ausbildungsrahmenplan",
+     "Rahmenlehrplan"
+    ],
+    "richtig": 0,
+    "erklaerung": "Der betriebliche Ausbildungsplan legt für jeden Azubi fest, welche Abteilungen wann durchlaufen werden."
+   },
+   {
+    "id": "ba08",
+    "typ": "reihenfolge",
+    "kann": 3,
+    "frage": "Wie kommt ein Ausbildungsvertrag zustande?",
+    "schritte": [
+     "Betrieb und Azubi einigen sich",
+     "Inhalt schriftlich oder digital festhalten",
+     "Vertrag bei der IHK einreichen",
+     "IHK trägt ihn ins Verzeichnis ein"
+    ]
+   },
+   {
+    "id": "ba09",
+    "typ": "luecke",
+    "kann": 3,
+    "text": "Die Probezeit dauert mindestens einen und höchstens {4} Monate.",
+    "ablenker": [
+     "3",
+     "6"
+    ],
+    "erklaerung": "Das BBiG erlaubt eine Probezeit von einem bis vier Monaten."
+   },
+   {
+    "id": "ba10",
+    "typ": "folge",
+    "kann": 3,
+    "fall": "Philipp beginnt am 01.08.2023. Vereinbart ist die längste erlaubte Probezeit.",
+    "frage": "Mit Ablauf welchen Tages endet die Probezeit?",
+    "optionen": [
+     "30.11.2023",
+     "31.10.2023",
+     "31.01.2024"
+    ],
+    "richtig": 0,
+    "erklaerung": "Höchstens vier Monate: vom 01.08. bis zum 30.11.2023."
+   },
+   {
+    "id": "ba11",
+    "typ": "folge",
+    "kann": 3,
+    "fall": "Lenas Vertrag läuft bis 31.07. Am 25.06. wird ihr das Ergebnis ihrer bestandenen Abschlussprüfung mitgeteilt.",
+    "frage": "Wann endet ihr Ausbildungsverhältnis?",
+    "optionen": [
+     "Am 25.06., mit dem Bestehen",
+     "Am 31.07., mit dem Vertragsende",
+     "Am 30.06., zum Monatsende"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Ausbildung endet mit der Bekanntgabe des Prüfungsergebnisses, nicht erst mit dem Vertragsende."
+   },
+   {
+    "id": "ba12",
+    "typ": "koerbe",
+    "kann": 3,
+    "frage": "Wann gilt diese Kündigungsregel?",
+    "koerbe": [
+     "In der Probezeit",
+     "Nach der Probezeit"
+    ],
+    "begriffe": [
+     [
+      "Jederzeit ohne Kündigungsfrist",
+      0
+     ],
+     [
+      "Ohne Angabe eines Grundes",
+      0
+     ],
+     [
+      "Azubi gibt Beruf auf: 4 Wochen Frist, mit Grund",
+      1
+     ],
+     [
+      "Fristlos nur aus wichtigem Grund",
+      1
+     ]
+    ]
+   },
+   {
+    "id": "ba38",
+    "typ": "folge",
+    "kann": 3,
+    "fall": "Nach zehn Monaten merkt Ben, dass er lieber Koch werden will, und will die Ausbildung aufgeben.",
+    "frage": "Wie kann er kündigen?",
+    "optionen": [
+     "Schriftlich, 4 Wochen Frist, mit Grund",
+     "Mündlich und ohne Kündigungsfrist",
+     "Gar nicht, nur der Betrieb darf kündigen"
+    ],
+    "richtig": 0,
+    "erklaerung": "Nach der Probezeit kann der Azubi bei Berufsaufgabe schriftlich mit 4 Wochen Frist unter Angabe des Grundes kündigen."
+   },
+   {
+    "id": "ba39",
+    "typ": "folge",
+    "kann": 3,
+    "fall": "Nach der bestandenen Prüfung arbeitet Lea am nächsten Tag einfach weiter. Vereinbart wurde nichts.",
+    "frage": "Was gilt jetzt?",
+    "optionen": [
+     "Ein unbefristetes Arbeitsverhältnis entsteht",
+     "Die Ausbildung läuft bis Vertragsende weiter",
+     "Sie arbeitet ohne Anspruch auf Bezahlung"
+    ],
+    "richtig": 0,
+    "erklaerung": "Wer nach der Ausbildung ohne Absprache weiterbeschäftigt wird, hat ein unbefristetes Arbeitsverhältnis (§ 24 BBiG)."
+   },
+   {
+    "id": "ba40",
+    "typ": "koerbe",
+    "kann": 3,
+    "frage": "Muss das im Ausbildungsvertrag stehen?",
+    "koerbe": [
+     "Muss drinstehen",
+     "Gehört nicht hinein"
+    ],
+    "begriffe": [
+     [
+      "Beginn und Dauer der Ausbildung",
+      0
+     ],
+     [
+      "Dauer der Probezeit",
+      0
+     ],
+     [
+      "Höhe der Vergütung",
+      0
+     ],
+     [
+      "Dauer des Urlaubs",
+      0
+     ],
+     [
+      "Gehalt nach einer Übernahme",
+      1
+     ],
+     [
+      "Noten des Schulzeugnisses",
+      1
+     ]
+    ]
+   },
+   {
+    "id": "ba13",
+    "typ": "wahl",
+    "kann": 4,
+    "frage": "Welche Vereinbarung darf so nicht im Ausbildungsvertrag stehen?",
+    "optionen": [
+     "Vergütung in allen drei Jahren gleich hoch",
+     "Tägliche Ausbildungszeit von 8 Stunden",
+     "Vier Wochen Schulung beim Hersteller"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Ausbildungsvergütung muss mit jedem Ausbildungsjahr steigen."
+   },
+   {
+    "id": "ba15",
+    "typ": "ausreisser",
+    "kann": 4,
+    "frage": "Was gehört nicht zu den Mindestinhalten des Vertrags?",
+    "begriffe": [
+     "Name der Berufsschullehrerin",
+     "Dauer der Probezeit",
+     "Höhe der Vergütung",
+     "Dauer des Urlaubs"
+    ],
+    "richtig": 0,
+    "erklaerung": "Probezeit, Vergütung und Urlaub muss der Vertrag nennen, Lehrkräfte nicht."
+   },
+   {
+    "id": "ba16",
+    "typ": "koerbe",
+    "kann": 5,
+    "frage": "Wessen Pflicht ist das?",
+    "koerbe": [
+     "Ausbildender",
+     "Auszubildender"
+    ],
+    "begriffe": [
+     [
+      "Vergütung zahlen",
+      0
+     ],
+     [
+      "Am Berufsschulunterricht teilnehmen",
+      1
+     ],
+     [
+      "Arbeitsmittel kostenlos stellen",
+      0
+     ],
+     [
+      "Sich bemühen, das Ausbildungsziel zu erreichen",
+      1
+     ],
+     [
+      "Am Ende ein Zeugnis ausstellen",
+      0
+     ],
+     [
+      "Betriebsgeheimnisse wahren",
+      1
+     ]
+    ]
+   },
+   {
+    "id": "ba17",
+    "typ": "istdas",
+    "kann": 5,
+    "fall": "David soll an der wöchentlichen Azubi-Schulung teilnehmen. Er findet sie neben der Berufsschule unnötig.",
+    "frage": "Darf David die Schulung verweigern?",
+    "optionen": [
+     "Nein, die Teilnahme ist seine Pflicht",
+     "Ja, die Berufsschule reicht aus",
+     "Ja, wenn er stattdessen arbeitet"
+    ],
+    "richtig": 0,
+    "erklaerung": "Azubis müssen an Ausbildungsmaßnahmen des Betriebs teilnehmen."
+   },
+   {
+    "id": "ba18",
+    "typ": "warum",
+    "kann": 5,
+    "frage": "Muss David sein Berichtsheft führen?",
+    "optionen": [
+     "Ja",
+     "Nein"
+    ],
+    "richtig": 0,
+    "gruende": [
+     "Es ist Voraussetzung für die Prüfungszulassung",
+     "Die Berufsschule gibt dafür Noten",
+     "Der Lagerleiter will ihn kontrollieren"
+    ],
+    "grundRichtig": 0,
+    "erklaerung": "Ohne Berichtsheft wird man nicht zur Abschlussprüfung zugelassen."
+   },
+   {
+    "id": "ba19",
+    "typ": "istdas",
+    "kann": 5,
+    "fall": "Der Lagerleiter schickt David fast täglich zum Bäcker und zum Hoffegen.",
+    "frage": "Ist das zulässig?",
+    "optionen": [
+     "Nur hin und wieder, nicht dauerhaft",
+     "Ja, Weisungen muss er immer befolgen",
+     "Nein, auch nicht ein einziges Mal"
+    ],
+    "richtig": 0,
+    "erklaerung": "Ausbildungsfremde Arbeiten sind gelegentlich okay, dauerhaft verstoßen sie gegen den Ausbildungsrahmenplan."
+   },
+   {
+    "id": "ba41",
+    "typ": "ausreisser",
+    "kann": 5,
+    "frage": "Was ist keine Pflicht des Azubis?",
+    "begriffe": [
+     "Unbezahlte Überstunden leisten",
+     "Weisungen befolgen",
+     "Berichtsheft führen",
+     "Am Berufsschulunterricht teilnehmen"
+    ],
+    "richtig": 0,
+    "erklaerung": "Unbezahlte Überstunden muss ein Azubi nicht leisten, Mehrarbeit muss vergütet oder ausgeglichen werden."
+   },
+   {
+    "id": "ba20",
+    "typ": "blitz",
+    "kann": 6,
+    "frage": "Nenne drei Ansprechpartner bei Problemen im Ausbildungsbetrieb.",
+    "antwort": "Ausbilder bzw. Vorgesetzter, Betriebsrat bzw. JAV, Ausbildungsberater der IHK (auch Berufsschullehrer, Gewerkschaft).",
+    "kontrolle": {
+     "frage": "Wer überwacht die Ausbildung und hilft bei Konflikten?",
+     "optionen": [
+      "Die IHK",
+      "Die Arbeitsagentur",
+      "Die Berufsgenossenschaft"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "ba21",
+    "typ": "wahl",
+    "kann": 6,
+    "frage": "Wer ist bei Problemen im Betrieb meist der erste Ansprechpartner?",
+    "optionen": [
+     "Der Ausbilder bzw. Vorgesetzte",
+     "Die Ausbildungsberatung der IHK",
+     "Die zuständige Gewerkschaft"
+    ],
+    "richtig": 0,
+    "erklaerung": "Zuerst wird intern mit dem Ausbilder geklärt, danach helfen Betriebsrat, JAV oder IHK."
+   },
+   {
+    "id": "ba22",
+    "typ": "folge",
+    "kann": 6,
+    "fall": "Jakob (19) bekommt keine Sicherheitskleidung. Im Betrieb lässt sich das Problem nicht lösen.",
+    "frage": "An wen kann er sich wenden?",
+    "optionen": [
+     "Ausbildungsberater der IHK",
+     "Die Agentur für Arbeit",
+     "Das Finanzamt"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Ausbildungsberater der IHK überwachen die Ausbildung und helfen bei Konflikten."
+   },
+   {
+    "id": "ba23",
+    "typ": "wahl",
+    "kann": 7,
+    "frage": "Wie viel Pause steht Jugendlichen bei mehr als 6 Stunden Arbeit zu?",
+    "optionen": [
+     "60 Minuten",
+     "30 Minuten",
+     "45 Minuten"
+    ],
+    "richtig": 0,
+    "erklaerung": "Laut JArbSchG: 30 Minuten bei 4,5 bis 6 Stunden, 60 Minuten bei mehr als 6 Stunden."
+   },
+   {
+    "id": "ba24",
+    "typ": "istdas",
+    "kann": 7,
+    "fall": "David (17) arbeitet 8 Stunden. Zur Strafe kürzt der Lagerleiter seine Pause auf 30 Minuten.",
+    "frage": "Ist das erlaubt?",
+    "optionen": [
+     "Nein, ihm stehen 60 Minuten zu",
+     "Ja, 30 Minuten reichen bei 8 Stunden",
+     "Ja, als Strafe ist das zulässig"
+    ],
+    "richtig": 0,
+    "erklaerung": "Pausen dürfen nicht gekürzt werden, Jugendlichen stehen hier 60 Minuten zu."
+   },
+   {
+    "id": "ba25",
+    "typ": "paare",
+    "kann": 7,
+    "frage": "Ordne die Regeln des JArbSchG zu.",
+    "paare": [
+     [
+      "Wochenarbeitszeit",
+      "höchstens 40 Stunden"
+     ],
+     [
+      "Tägliche Arbeitszeit",
+      "höchstens 8 Stunden"
+     ],
+     [
+      "Arbeitszeitraum",
+      "zwischen 6 und 20 Uhr"
+     ],
+     [
+      "Freizeit zwischen Arbeitstagen",
+      "mindestens 12 Stunden"
+     ]
+    ]
+   },
+   {
+    "id": "ba26",
+    "typ": "folge",
+    "kann": 7,
+    "fall": "Philipp (15) beginnt an berufsschulfreien Tagen um 8:00 Uhr.",
+    "frage": "Wann muss er spätestens eine Pause machen?",
+    "optionen": [
+     "Um 12:30 Uhr",
+     "Um 12:00 Uhr",
+     "Um 14:00 Uhr"
+    ],
+    "richtig": 0,
+    "erklaerung": "Jugendliche dürfen höchstens 4,5 Stunden am Stück ohne Pause arbeiten."
+   },
+   {
+    "id": "ba27",
+    "typ": "wisch",
+    "kann": 7,
+    "aussage": "Einmal pro Woche gilt: Nach mehr als 5 Schulstunden muss man nicht mehr in den Betrieb.",
+    "wahr": true,
+    "erklaerung": "Das gilt seit 2020 für alle Azubis; bei zwei langen Schultagen bestimmt der Betrieb, an welchem man zurückkommt."
+   },
+   {
+    "id": "ba42",
+    "typ": "istdas",
+    "kann": 7,
+    "fall": "Finn (17) soll jede zweite Woche bis 21 Uhr im Autohaus arbeiten.",
+    "frage": "Ist das ein Verstoß gegen das JArbSchG?",
+    "optionen": [
+     "Ja, nach 20 Uhr ist verboten",
+     "Nein, wenn er später anfängt",
+     "Nein, es ist nur jede zweite Woche"
+    ],
+    "richtig": 0,
+    "erklaerung": "Jugendliche dürfen nur zwischen 6 und 20 Uhr beschäftigt werden."
+   },
+   {
+    "id": "ba43",
+    "typ": "paare",
+    "kann": 7,
+    "frage": "Mindesturlaub nach dem Alter zu Beginn des Kalenderjahres",
+    "paare": [
+     [
+      "noch nicht 16",
+      "30 Werktage"
+     ],
+     [
+      "noch nicht 17",
+      "27 Werktage"
+     ],
+     [
+      "noch nicht 18",
+      "25 Werktage"
+     ],
+     [
+      "18 und älter",
+      "24 Werktage"
+     ]
+    ]
+   },
+   {
+    "id": "ba44",
+    "typ": "folge",
+    "kann": 7,
+    "fall": "Finn ist zu Beginn des Kalenderjahres 17 und bekommt 26 Werktage Urlaub.",
+    "frage": "Ist das erlaubt?",
+    "optionen": [
+     "Ja, mindestens 25 Werktage reichen",
+     "Nein, er braucht 27 Werktage",
+     "Nein, er braucht 30 Werktage"
+    ],
+    "richtig": 0,
+    "erklaerung": "Wer zu Jahresbeginn noch nicht 18 ist, hat mindestens 25 Werktage, 26 sind also erlaubt."
+   },
+   {
+    "id": "ba45",
+    "typ": "folge",
+    "kann": 7,
+    "fall": "Mia (16) hat 5 Unterrichtsstunden, mit Pausen von 7:45 bis 12:15 Uhr. Danach soll sie 4 Stunden arbeiten; sonst arbeitet sie täglich 8 Stunden.",
+    "frage": "Ist das erlaubt?",
+    "optionen": [
+     "Nein, zusammen sind es mehr als 8 Stunden",
+     "Ja, die Schulzeit zählt nicht mit",
+     "Ja, bei genau 5 Stunden gibt es keine Grenze"
+    ],
+    "richtig": 0,
+    "erklaerung": "Schulzeit inkl. Pausen (4,5 h) zählt als Arbeitszeit: 4,5 + 4 = 8,5 h, erlaubt sind 8 h ohne Ausgleich."
+   },
+   {
+    "id": "ba46",
+    "typ": "wisch",
+    "kann": 7,
+    "aussage": "Die Berufsschulzeit wird einschließlich der Pausen auf die Arbeitszeit angerechnet.",
+    "wahr": true,
+    "erklaerung": "Unterricht und Schulpausen zählen wie Arbeitszeit."
+   },
+   {
+    "id": "ba29",
+    "typ": "folge",
+    "kann": 8,
+    "fall": "David erhält 700,00 € brutto, ausgezahlt werden 551,41 €.",
+    "frage": "Wofür werden die 148,59 € vor allem abgezogen?",
+    "optionen": [
+     "Für die Sozialversicherung",
+     "Für die Ausbildungskosten des Betriebs",
+     "Als Beitrag an die IHK"
+    ],
+    "richtig": 0,
+    "erklaerung": "Brutto minus Steuern und Arbeitnehmeranteil zur Sozialversicherung ergibt netto."
+   },
+   {
+    "id": "ba32",
+    "typ": "blitz",
+    "kann": 9,
+    "frage": "Nenne fünf Weiterbildungen nach der Ausbildung.",
+    "antwort": "z. B. Geprüfter Automobilverkäufer, Geprüfter Serviceberater, Betriebsfachwirt, Handels- oder Wirtschaftsfachwirt, Bilanzbuchhalter, Studium Automobilwirtschaft.",
+    "kontrolle": {
+     "frage": "Was ist eine Weiterbildung nach der Ausbildung?",
+     "optionen": [
+      "Geprüfter Automobilverkäufer",
+      "Abschlussprüfung Teil 1",
+      "Ausbildungsnachweis"
+     ],
+     "richtig": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "wirtschaften",
+  "titel": "Grundlagen des Wirtschaftens",
+  "beschreibung": "Güter, ökonomisches Prinzip, Knappheit, Sektoren, Bedürfnis bis Nachfrage und Wirtschaftskreislauf.",
+  "kannSaetze": [
+   "Ich kann die handelnden Akteure einer Volkswirtschaft benennen.",
+   "Ich kann Wirtschaftsgüter und freie Güter unterscheiden.",
+   "Ich kann Wirtschaftsgüterarten unterscheiden.",
+   "Ich kann das Minimal- vom Maximal-Prinzip unterscheiden.",
+   "Ich kann das Extremum (Kosten-Nutzen-Prinzip) erklären.",
+   "Ich kann erläutern, was man unter der Knappheit von Gütern versteht und welche Konsequenzen sich dadurch ergeben.",
+   "Ich kann die drei Wirtschaftssektoren als Resultat der Arbeitsteilung unterscheiden.",
+   "Ich kann die Begriffe Bedürfnis, Bedarf und Nachfrage voneinander abgrenzen.",
+   "Ich kann erklären, was ein Modell ist, und wofür Modelle verwendet werden.",
+   "Ich kann den einfachen Wirtschaftskreislauf mit seinen Güter- und Geldströmen zeichnen und erklären."
+  ],
+  "karten": [
+   {
+    "id": "wi01",
+    "typ": "blitz",
+    "kann": 1,
+    "frage": "Nenne die fünf Akteure einer Volkswirtschaft.",
+    "antwort": "Private Haushalte, Unternehmen, Staat, Banken, Ausland.",
+    "kontrolle": {
+     "frage": "Haushalte, Unternehmen, Staat, Banken … wer fehlt?",
+     "optionen": [
+      "Ausland",
+      "Börse",
+      "Gewerkschaften"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "wi02",
+    "typ": "ausreisser",
+    "kann": 1,
+    "frage": "Was ist kein Akteur einer Volkswirtschaft?",
+    "begriffe": [
+     "Markt",
+     "Ausland",
+     "Banken",
+     "Staat"
+    ],
+    "richtig": 0,
+    "erklaerung": "Der Markt ist der Ort, an dem Angebot und Nachfrage zusammentreffen, kein Akteur."
+   },
+   {
+    "id": "wi03",
+    "typ": "istdas",
+    "kann": 1,
+    "fall": "Die Autoland GmbH bestellt Neuwagen bei einem Hersteller in Japan.",
+    "frage": "Welche Akteure handeln hier?",
+    "optionen": [
+     "Unternehmen und Ausland",
+     "Private Haushalte und Staat",
+     "Banken und Staat"
+    ],
+    "richtig": 0,
+    "erklaerung": "Ein Unternehmen kauft bei einem ausländischen Hersteller ein."
+   },
+   {
+    "id": "wi04",
+    "typ": "koerbe",
+    "kann": 2,
+    "frage": "Freies Gut oder Wirtschaftsgut?",
+    "koerbe": [
+     "Freies Gut",
+     "Wirtschaftsgut"
+    ],
+    "begriffe": [
+     [
+      "Sand in der Wüste",
+      0
+     ],
+     [
+      "Wasser im Meer",
+      0
+     ],
+     [
+      "Mineralwasser im Supermarkt",
+      1
+     ],
+     [
+      "Luft zum Atmen",
+      0
+     ],
+     [
+      "Benzin an der Tankstelle",
+      1
+     ],
+     [
+      "Parkplatz in der Innenstadt",
+      1
+     ]
+    ]
+   },
+   {
+    "id": "wi05",
+    "typ": "wahl",
+    "kann": 2,
+    "frage": "Woran erkennt man ein Wirtschaftsgut?",
+    "optionen": [
+     "Es ist knapp und hat einen Preis",
+     "Es ist im Überfluss vorhanden",
+     "Es wird nur vom Staat angeboten"
+    ],
+    "richtig": 0,
+    "erklaerung": "Wirtschaftsgüter sind knapp, ihre Bereitstellung kostet Geld."
+   },
+   {
+    "id": "wi38",
+    "typ": "wahl",
+    "kann": 2,
+    "frage": "Welche Aussage zu freien Gütern stimmt?",
+    "optionen": [
+     "Im Überfluss vorhanden, daher ohne Preis",
+     "Vom Staat kostenlos bereitgestellt",
+     "Als Geschenk kostenlos erhalten"
+    ],
+    "richtig": 0,
+    "erklaerung": "Freie Güter wie die Atemluft müssen nicht bewirtschaftet werden; eine öffentliche Straße kostet den Staat sehr wohl Geld."
+   },
+   {
+    "id": "wi39",
+    "typ": "wisch",
+    "kann": 2,
+    "aussage": "Ein kostenloses Werbegeschenk des Autohauses ist ein freies Gut.",
+    "wahr": false,
+    "erklaerung": "Das Geschenk ist knapp und wurde bezahlt – nur nicht vom Kunden; frei sind nur Güter im Überfluss."
+   },
+   {
+    "id": "wi07",
+    "typ": "paare",
+    "kann": 3,
+    "frage": "Ordne die Güterarten zu.",
+    "paare": [
+     [
+      "Konsumgut",
+      "für private Haushalte"
+     ],
+     [
+      "Investitionsgut (Produktionsgut)",
+      "für Unternehmen"
+     ],
+     [
+      "Komplementärgut",
+      "ergänzt ein anderes Gut"
+     ],
+     [
+      "Substitutionsgut",
+      "ersetzt ein anderes Gut"
+     ]
+    ]
+   },
+   {
+    "id": "wi08",
+    "typ": "istdas",
+    "kann": 3,
+    "fall": "David spielt FIFA auf seiner Spielkonsole.",
+    "frage": "Was ist FIFA im Verhältnis zur Konsole?",
+    "optionen": [
+     "Ein Komplementärgut",
+     "Ein Substitutionsgut",
+     "Ein Produktionsgut"
+    ],
+    "richtig": 0,
+    "erklaerung": "Spiel und Konsole ergänzen sich, das eine ist ohne das andere nutzlos."
+   },
+   {
+    "id": "wi10",
+    "typ": "folge",
+    "kann": 3,
+    "fall": "Die Autoland GmbH tankt ihre Vorführwagen mit Benzin.",
+    "frage": "Was ist das Benzin hier?",
+    "optionen": [
+     "Ein Investitionsgut (Produktionsgut)",
+     "Ein Konsumgut",
+     "Ein öffentliches Gut"
+    ],
+    "richtig": 0,
+    "erklaerung": "Wird ein Gut im Unternehmen eingesetzt, ist es ein Investitions- bzw. Produktionsgut."
+   },
+   {
+    "id": "wi40",
+    "typ": "paare",
+    "kann": 3,
+    "frage": "Ordne die Auto-Beispiele den Güterarten zu.",
+    "paare": [
+     [
+      "Substitutionsgut",
+      "E-Auto statt Verbrenner"
+     ],
+     [
+      "Komplementärgut",
+      "Benzin zum Auto"
+     ],
+     [
+      "Investitionsgut",
+      "Hebebühne der Werkstatt"
+     ],
+     [
+      "Konsumgut",
+      "privat genutzter Pkw"
+     ]
+    ]
+   },
+   {
+    "id": "wi41",
+    "typ": "blitz",
+    "kann": 3,
+    "frage": "Nenne je ein Beispiel mit Auto-Bezug: Substitutions-, Komplementär-, Investitions- und Konsumgut.",
+    "antwort": "Substitutionsgut: E-Auto statt Verbrenner, Bahn oder Fahrrad statt Auto. Komplementärgut: Benzin, Ladestrom, Reifen, Kfz-Versicherung. Investitionsgut: Hebebühne, Vorführwagen, Abschleppwagen. Konsumgut: privat genutzter Pkw, Autowäsche für Privatkunden.",
+    "kontrolle": {
+     "frage": "Was ist ein Abschleppwagen des Autohauses?",
+     "optionen": [
+      "Investitionsgut",
+      "Konsumgut",
+      "Substitutionsgut"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "wi12",
+    "typ": "blitz",
+    "kann": 4,
+    "frage": "Wie unterscheiden sich Minimal- und Maximalprinzip?",
+    "antwort": "Minimal: festes Ziel mit möglichst wenig Mitteln. Maximal: feste Mittel, möglichst großes Ergebnis.",
+    "kontrolle": {
+     "frage": "Festes Budget, möglichst viel Ware: welches Prinzip?",
+     "optionen": [
+      "Maximalprinzip",
+      "Minimalprinzip",
+      "Extremumprinzip"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "wi13",
+    "typ": "istdas",
+    "kann": 4,
+    "fall": "David will ein ganz bestimmtes Modell Nike Air Max und dafür so wenig wie möglich zahlen.",
+    "frage": "Welches Prinzip ist das?",
+    "optionen": [
+     "Minimalprinzip",
+     "Maximalprinzip",
+     "Extremumprinzip"
+    ],
+    "richtig": 0,
+    "erklaerung": "Das Ziel steht fest (ein bestimmter Schuh), die Mittel sollen minimal sein."
+   },
+   {
+    "id": "wi14",
+    "typ": "istdas",
+    "kann": 4,
+    "fall": "Für die Markteinführung eines Modells stehen 40.000 € bereit. Das Marketing sucht den wirkungsvollsten Einsatz.",
+    "frage": "Welches Prinzip ist das?",
+    "optionen": [
+     "Maximalprinzip",
+     "Minimalprinzip",
+     "Extremumprinzip"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Mittel stehen fest, das Ergebnis soll möglichst groß sein."
+   },
+   {
+    "id": "wi15",
+    "typ": "koerbe",
+    "kann": 4,
+    "frage": "Minimal- oder Maximalprinzip?",
+    "koerbe": [
+     "Minimalprinzip",
+     "Maximalprinzip"
+    ],
+    "begriffe": [
+     [
+      "Bestimmten PC beim günstigsten Anbieter bestellen",
+      0
+     ],
+     [
+      "Mit festem Einkommen die Familie bestens versorgen",
+      1
+     ],
+     [
+      "Raumtemperatur mit wenig Energie halten",
+      0
+     ],
+     [
+      "Mit festem Limit möglichst viel Ware ordern",
+      1
+     ]
+    ]
+   },
+   {
+    "id": "wi42",
+    "typ": "istdas",
+    "kann": 4,
+    "fall": "Die Werkstatt will einen Reifenwechsel mit möglichst wenig Zeitaufwand erledigen.",
+    "frage": "Welches Prinzip ist das?",
+    "optionen": [
+     "Minimalprinzip",
+     "Maximalprinzip",
+     "Nicht erfüllbar"
+    ],
+    "richtig": 0,
+    "erklaerung": "Das Ziel (ein Reifenwechsel) steht fest, der Einsatz (Zeit) soll möglichst klein sein."
+   },
+   {
+    "id": "wi43",
+    "typ": "istdas",
+    "kann": 4,
+    "fall": "Am Samstag sind nur drei Verkäufer da. Sie sollen möglichst viele Probefahrten durchführen.",
+    "frage": "Welches Prinzip ist das?",
+    "optionen": [
+     "Maximalprinzip",
+     "Minimalprinzip",
+     "Extremumprinzip"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Mittel (drei Verkäufer) stehen fest, das Ergebnis soll möglichst groß sein."
+   },
+   {
+    "id": "wi16",
+    "typ": "wahl",
+    "kann": 5,
+    "frage": "Was kennzeichnet das Extremumprinzip?",
+    "optionen": [
+     "Ziel und Mittel sind beide offen",
+     "Nur das Ziel ist fest vorgegeben",
+     "Nur die Mittel sind fest vorgegeben"
+    ],
+    "richtig": 0,
+    "erklaerung": "Gesucht ist das günstigste Verhältnis von Aufwand und Ertrag."
+   },
+   {
+    "id": "wi17",
+    "typ": "wisch",
+    "kann": 5,
+    "aussage": "„Mit möglichst wenig Einsatz möglichst viel Umsatz“ ist ein ökonomisches Prinzip.",
+    "wahr": false,
+    "erklaerung": "Maximum und Minimum gleichzeitig sind nicht möglich, das Extremumprinzip sucht stattdessen das beste Verhältnis."
+   },
+   {
+    "id": "wi18",
+    "typ": "istdas",
+    "kann": 5,
+    "fall": "Das Autohaus überlegt, wie viel Werbung sich am meisten lohnt. Budget und Umsatzziel sind noch offen.",
+    "frage": "Welches Prinzip ist das?",
+    "optionen": [
+     "Extremumprinzip",
+     "Minimalprinzip",
+     "Maximalprinzip"
+    ],
+    "richtig": 0,
+    "erklaerung": "Weder Ziel noch Mittel sind fest, gesucht ist das beste Kosten-Nutzen-Verhältnis."
+   },
+   {
+    "id": "wi44",
+    "typ": "istdas",
+    "kann": 5,
+    "fall": "Die Chefin will so viel Umsatz wie möglich und dafür so wenig Werbegeld wie möglich ausgeben.",
+    "frage": "Welches Prinzip ist das?",
+    "optionen": [
+     "Kein ökonomisches Prinzip – nicht erfüllbar",
+     "Extremumprinzip",
+     "Maximalprinzip"
+    ],
+    "richtig": 0,
+    "erklaerung": "Maximum und Minimum gleichzeitig gehen nicht; beim Extremumprinzip sucht man das beste Verhältnis."
+   },
+   {
+    "id": "wi19",
+    "typ": "blitz",
+    "kann": 6,
+    "frage": "Was bedeutet Knappheit von Gütern?",
+    "antwort": "Güter sind nicht jederzeit und überall in der gewünschten Menge vorhanden – die Bedürfnisse sind größer als die Güter.",
+    "kontrolle": {
+     "frage": "Was folgt aus der Knappheit?",
+     "optionen": [
+      "Man muss wirtschaften",
+      "Güter werden kostenlos",
+      "Bedürfnisse verschwinden"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "wi20",
+    "typ": "folge",
+    "kann": 6,
+    "fall": "Benzin wird weltweit knapper.",
+    "frage": "Was bedeutet das für Davids Budget?",
+    "optionen": [
+     "Benzin wird teurer, ihm bleibt weniger",
+     "Benzin wird billiger, er spart Geld",
+     "Sein Budget bleibt unverändert"
+    ],
+    "richtig": 0,
+    "erklaerung": "Was knapper wird, wird in der Regel teurer."
+   },
+   {
+    "id": "wi21",
+    "typ": "luecke",
+    "kann": 6,
+    "text": "Wie wertvoll und knapp ein Gut ist, zeigt in der Regel sein {Preis}.",
+    "ablenker": [
+     "Nutzen",
+     "Gewicht",
+     "Bedarf"
+    ],
+    "erklaerung": "Knappe Güter werden zu Tauschobjekten, ihr Wert wird über den Preis ausgedrückt."
+   },
+   {
+    "id": "wi22",
+    "typ": "paare",
+    "kann": 7,
+    "frage": "Ordne die Wirtschaftssektoren zu.",
+    "paare": [
+     [
+      "Primärer Sektor",
+      "Urproduktion"
+     ],
+     [
+      "Sekundärer Sektor",
+      "Weiterverarbeitung"
+     ],
+     [
+      "Tertiärer Sektor",
+      "Handel und Dienstleistungen"
+     ]
+    ]
+   },
+   {
+    "id": "wi23",
+    "typ": "istdas",
+    "kann": 7,
+    "fall": "Die Autoland GmbH verkauft Neuwagen und vermittelt Finanzierungen.",
+    "frage": "Zu welchem Sektor gehört sie?",
+    "optionen": [
+     "Tertiärer Sektor",
+     "Sekundärer Sektor",
+     "Primärer Sektor"
+    ],
+    "richtig": 0,
+    "erklaerung": "Handel und Dienstleistungen bilden den tertiären Sektor."
+   },
+   {
+    "id": "wi24",
+    "typ": "reihenfolge",
+    "kann": 7,
+    "frage": "Bring die Stufen in die Reihenfolge der Sektoren.",
+    "schritte": [
+     "Ein Bergbauunternehmen fördert Eisenerz",
+     "Ein Hersteller montiert daraus Pkw im Werk",
+     "Ein Autohaus verkauft die Pkw an Kunden"
+    ]
+   },
+   {
+    "id": "wi25",
+    "typ": "warum",
+    "kann": 7,
+    "frage": "Sind die drei Wirtschaftssektoren eine Folge der Arbeitsteilung?",
+    "optionen": [
+     "Ja",
+     "Nein"
+    ],
+    "richtig": 0,
+    "gruende": [
+     "Betriebe spezialisieren sich auf Urproduktion, Verarbeitung oder Dienstleistung",
+     "Der Staat teilt jedem Betrieb einen Sektor zu",
+     "Jeder Betrieb erledigt alle Produktionsstufen selbst"
+    ],
+    "grundRichtig": 0,
+    "erklaerung": "Durch Arbeitsteilung übernimmt jeder Betrieb nur eine Stufe, daraus ergeben sich die drei Sektoren."
+   },
+   {
+    "id": "wi26",
+    "typ": "reihenfolge",
+    "kann": 8,
+    "frage": "Bring die Begriffe in die richtige Reihenfolge.",
+    "schritte": [
+     "Bedürfnis",
+     "Bedarf",
+     "Nachfrage"
+    ]
+   },
+   {
+    "id": "wi27",
+    "typ": "folge",
+    "kann": 8,
+    "fall": "David träumt von einem teuren Sportwagen, hat aber nicht genug Geld.",
+    "frage": "Was bleibt sein Wunsch?",
+    "optionen": [
+     "Ein Bedürfnis",
+     "Ein Bedarf",
+     "Eine Nachfrage"
+    ],
+    "richtig": 0,
+    "erklaerung": "Ohne Kaufkraft wird aus dem Bedürfnis kein Bedarf."
+   },
+   {
+    "id": "wi28",
+    "typ": "istdas",
+    "kann": 8,
+    "fall": "David bestellt bei McDonald's einen Burger und bezahlt ihn.",
+    "frage": "Was liegt jetzt vor?",
+    "optionen": [
+     "Nachfrage",
+     "Bedarf",
+     "Bedürfnis"
+    ],
+    "richtig": 0,
+    "erklaerung": "Sobald der Kaufwunsch am Markt geäußert wird (Anfrage oder Kauf), liegt Nachfrage vor."
+   },
+   {
+    "id": "wi45",
+    "typ": "istdas",
+    "kann": 8,
+    "fall": "Tom möchte morgens unabhängig vom Bus zur Arbeit kommen.",
+    "frage": "Was liegt vor?",
+    "optionen": [
+     "Bedürfnis",
+     "Bedarf",
+     "Nachfrage"
+    ],
+    "richtig": 0,
+    "erklaerung": "Ein Mangelgefühl mit dem Wunsch, es zu beseitigen, ist ein Bedürfnis."
+   },
+   {
+    "id": "wi46",
+    "typ": "istdas",
+    "kann": 8,
+    "fall": "Tom hat 1.200 € gespart und plant, davon ein E-Bike zu kaufen.",
+    "frage": "Was liegt vor?",
+    "optionen": [
+     "Bedarf",
+     "Bedürfnis",
+     "Nachfrage"
+    ],
+    "richtig": 0,
+    "erklaerung": "Ein konkretes Gut plus Kaufkraft ergibt Bedarf, gekauft oder angefragt ist aber noch nichts."
+   },
+   {
+    "id": "wi47",
+    "typ": "istdas",
+    "kann": 8,
+    "fall": "Tom fragt im Fahrradladen nach einem bestimmten E-Bike, weil er es kaufen will.",
+    "frage": "Was liegt vor?",
+    "optionen": [
+     "Nachfrage",
+     "Bedarf",
+     "Bedürfnis"
+    ],
+    "richtig": 0,
+    "erklaerung": "Der Kaufwunsch erscheint am Markt, das ist Nachfrage."
+   },
+   {
+    "id": "wi30",
+    "typ": "wahl",
+    "kann": 9,
+    "frage": "Was ist ein Modell?",
+    "optionen": [
+     "Vereinfachte Abbildung der Wirklichkeit",
+     "Genaue Kopie der Wirklichkeit",
+     "Gesetzliche Vorschrift für Firmen"
+    ],
+    "richtig": 0,
+    "erklaerung": "Ein Modell lässt Unwichtiges weg, damit Zusammenhänge sichtbar werden."
+   },
+   {
+    "id": "wi31",
+    "typ": "warum",
+    "kann": 9,
+    "frage": "Darf der einfache Wirtschaftskreislauf Staat und Banken weglassen?",
+    "optionen": [
+     "Ja",
+     "Nein"
+    ],
+    "richtig": 0,
+    "gruende": [
+     "Modelle lassen Unwichtiges weg, um Zusammenhänge zu zeigen",
+     "Staat und Banken spielen keine Rolle",
+     "Das Modell ist eigentlich fehlerhaft"
+    ],
+    "grundRichtig": 0,
+    "erklaerung": "Vereinfachen ist der Zweck eines Modells."
+   },
+   {
+    "id": "wi32",
+    "typ": "ausreisser",
+    "kann": 9,
+    "frage": "Was ist kein Zweck eines Modells?",
+    "begriffe": [
+     "Wirklichkeit vollständig abbilden",
+     "Zusammenhänge verstehen",
+     "Zusammenhänge erklären",
+     "Entwicklungen vorhersagen"
+    ],
+    "richtig": 0,
+    "erklaerung": "Modelle vereinfachen bewusst, sie bilden nie alles ab."
+   },
+   {
+    "id": "wi33",
+    "typ": "koerbe",
+    "kann": 10,
+    "frage": "Güterstrom oder Geldstrom?",
+    "koerbe": [
+     "Güterstrom",
+     "Geldstrom"
+    ],
+    "begriffe": [
+     [
+      "Arbeitsleistung",
+      0
+     ],
+     [
+      "Lohn",
+      1
+     ],
+     [
+      "Konsumgüter",
+      0
+     ],
+     [
+      "Konsumausgaben",
+      1
+     ],
+     [
+      "Miete und Zinsen",
+      1
+     ]
+    ]
+   },
+   {
+    "id": "wi36",
+    "typ": "luecke",
+    "kann": 10,
+    "text": "Im einfachen Wirtschaftskreislauf gibt es nur private Haushalte und {Unternehmen}.",
+    "ablenker": [
+     "Banken",
+     "den Staat"
+    ],
+    "erklaerung": "Staat, Banken und Ausland kommen erst im erweiterten Kreislauf dazu."
+   }
+  ]
+ },
+ {
+  "id": "unternehmensformen",
+  "titel": "Unternehmensformen",
+  "beschreibung": "e. K., OHG, KG, GmbH & Co. KG, GmbH und AG: Merkmale, Gewinnverteilung und passende Wahl.",
+  "kannSaetze": [
+   "Ich kann für die Rechtsformen e.K., OHG, KG, GmbH&Co.KG, GmbH und AG die Merkmale Definition, Gründung, Firma, Kapitalaufbringung, Haftung, Geschäftsführung und Vertretung, Gewinn- und Verlustverteilung, Beendigung in eigenen Worten skizzieren.",
+   "Ich kann die Rechtsformen e.K., OHG, KG, GmbH&Co.KG, GmbH und AG den Personen- bzw. Kapitalgesellschaften zuordnen.",
+   "Ich kann an einem selbstgewählten Beispiel die Gewinnverteilung der OHG erläutern.",
+   "Ich kann an einem selbstgewählten Beispiel die Gewinnverteilung der KG erläutern.",
+   "Ich kann an einem selbstgewählten Beispiel die Gewinnverteilung der GmbH erläutern.",
+   "Ich kann an einem selbstgewählten Beispiel erläutern, in welcher betrieblichen Situation die Wahl der Rechtsform e.K. sinnvoll ist.",
+   "Ich kann an einem selbstgewählten Beispiel erläutern, in welcher betrieblichen Situation die Wahl der Rechtsform OHG sinnvoll ist.",
+   "Ich kann an einem selbstgewählten Beispiel erläutern, in welcher betrieblichen Situation die Wahl der Rechtsform KG sinnvoll ist.",
+   "Ich kann an einem selbstgewählten Beispiel erläutern, in welcher betrieblichen Situation die Wahl der Rechtsform GmbH & Co. KG sinnvoll ist.",
+   "Ich kann an einem selbstgewählten Beispiel erläutern, in welcher betrieblichen Situation die Wahl der Rechtsform GmbH sinnvoll ist.",
+   "Ich kann an einem selbstgewählten Beispiel erläutern, in welcher betrieblichen Situation die Wahl der Rechtsform AG sinnvoll ist."
+  ],
+  "karten": [
+   {
+    "id": "uf01",
+    "typ": "paare",
+    "kann": 1,
+    "frage": "Wer führt die Geschäfte?",
+    "paare": [
+     [
+      "e. K.",
+      "der Inhaber"
+     ],
+     [
+      "OHG",
+      "alle Gesellschafter"
+     ],
+     [
+      "KG",
+      "die Komplementäre"
+     ],
+     [
+      "AG",
+      "der Vorstand"
+     ]
+    ]
+   },
+   {
+    "id": "uf02",
+    "typ": "wahl",
+    "kann": 1,
+    "frage": "Wie hoch ist das Mindest-Stammkapital einer GmbH?",
+    "optionen": [
+     "25.000 €",
+     "50.000 €",
+     "Kein Mindestkapital"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die GmbH braucht mindestens 25.000 € Stammkapital, die AG 50.000 € Grundkapital."
+   },
+   {
+    "id": "uf03",
+    "typ": "wisch",
+    "kann": 1,
+    "aussage": "Das Grundkapital einer AG muss mindestens 25.000 € betragen.",
+    "wahr": false,
+    "erklaerung": "Die AG braucht mindestens 50.000 €, die 25.000 € gelten für die GmbH."
+   },
+   {
+    "id": "uf04",
+    "typ": "koerbe",
+    "kann": 1,
+    "frage": "Haftet diese Person auch mit ihrem Privatvermögen?",
+    "koerbe": [
+     "Ja, auch privat",
+     "Nein, nur mit der Einlage"
+    ],
+    "begriffe": [
+     [
+      "Inhaber eines e. K.",
+      0
+     ],
+     [
+      "Gesellschafter einer OHG",
+      0
+     ],
+     [
+      "Komplementär einer KG",
+      0
+     ],
+     [
+      "Kommanditist einer KG",
+      1
+     ],
+     [
+      "Gesellschafter einer GmbH",
+      1
+     ],
+     [
+      "Aktionär einer AG",
+      1
+     ]
+    ]
+   },
+   {
+    "id": "uf05",
+    "typ": "folge",
+    "kann": 1,
+    "fall": "Peter Hinze ist Inhaber der CompExpress e. K. Die Autoland prüft auch seine private Immobilie.",
+    "frage": "Warum?",
+    "optionen": [
+     "Er haftet auch mit Privatvermögen",
+     "Die SCHUFA schreibt das immer vor",
+     "Er ist nur Kommanditist der Firma"
+    ],
+    "richtig": 0,
+    "erklaerung": "Beim e. K. gehört das Privatvermögen des Inhabers zur Sicherheit für Gläubiger."
+   },
+   {
+    "id": "uf07",
+    "typ": "paare",
+    "kann": 1,
+    "frage": "Welches Organ der AG macht was?",
+    "paare": [
+     [
+      "Vorstand",
+      "führt die Geschäfte"
+     ],
+     [
+      "Aufsichtsrat",
+      "überwacht den Vorstand"
+     ],
+     [
+      "Hauptversammlung",
+      "entscheidet über den Bilanzgewinn"
+     ]
+    ]
+   },
+   {
+    "id": "uf08",
+    "typ": "blitz",
+    "kann": 1,
+    "frage": "Wann entsteht eine GmbH?",
+    "antwort": "Erst mit der Eintragung ins Handelsregister (vorher notarieller Gesellschaftsvertrag); wer vorher in ihrem Namen handelt, haftet persönlich.",
+    "kontrolle": {
+     "frage": "Wer haftet nach außen für Geschäfte vor der Eintragung?",
+     "optionen": [
+      "Die Handelnden persönlich",
+      "Nur die künftige GmbH",
+      "Niemand"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "uf09",
+    "typ": "wahl",
+    "kann": 1,
+    "frage": "Wer bestellt bei der AG den Vorstand?",
+    "optionen": [
+     "Der Aufsichtsrat",
+     "Die Hauptversammlung",
+     "Die Aktionäre direkt"
+    ],
+    "richtig": 0,
+    "erklaerung": "Der Aufsichtsrat bestellt den Vorstand und kann ihn auch abberufen."
+   },
+   {
+    "id": "uf40",
+    "typ": "koerbe",
+    "kann": 1,
+    "frage": "Ist das eine juristische Person?",
+    "koerbe": [
+     "Juristische Person",
+     "Keine juristische Person"
+    ],
+    "begriffe": [
+     [
+      "e. K.",
+      1
+     ],
+     [
+      "OHG",
+      1
+     ],
+     [
+      "KG",
+      1
+     ],
+     [
+      "GmbH",
+      0
+     ],
+     [
+      "AG",
+      0
+     ]
+    ]
+   },
+   {
+    "id": "uf41",
+    "typ": "koerbe",
+    "kann": 1,
+    "frage": "Schreibt das Gesetz ein Mindestkapital vor?",
+    "koerbe": [
+     "Ja",
+     "Nein"
+    ],
+    "begriffe": [
+     [
+      "e. K.",
+      1
+     ],
+     [
+      "OHG",
+      1
+     ],
+     [
+      "KG",
+      1
+     ],
+     [
+      "GmbH",
+      0
+     ],
+     [
+      "AG",
+      0
+     ]
+    ]
+   },
+   {
+    "id": "uf10",
+    "typ": "koerbe",
+    "kann": 2,
+    "frage": "Personenunternehmen oder Kapitalgesellschaft?",
+    "koerbe": [
+     "Personenunternehmen",
+     "Kapitalgesellschaft"
+    ],
+    "begriffe": [
+     [
+      "e. K.",
+      0
+     ],
+     [
+      "OHG",
+      0
+     ],
+     [
+      "KG",
+      0
+     ],
+     [
+      "GmbH & Co. KG",
+      0
+     ],
+     [
+      "GmbH",
+      1
+     ],
+     [
+      "AG",
+      1
+     ]
+    ]
+   },
+   {
+    "id": "uf11",
+    "typ": "warum",
+    "kann": 2,
+    "frage": "Ist die GmbH & Co. KG eine Kapitalgesellschaft?",
+    "optionen": [
+     "Nein",
+     "Ja"
+    ],
+    "richtig": 0,
+    "gruende": [
+     "Sie ist eine KG, nur ihr Komplementär ist eine GmbH",
+     "Sie hat 25.000 € Stammkapital",
+     "Niemand haftet dort mit Privatvermögen"
+    ],
+    "grundRichtig": 0,
+    "erklaerung": "Die GmbH & Co. KG ist eine Personengesellschaft (Handelsregister Abteilung A)."
+   },
+   {
+    "id": "uf12",
+    "typ": "ausreisser",
+    "kann": 2,
+    "frage": "Was passt nicht?",
+    "begriffe": [
+     "AG",
+     "OHG",
+     "KG",
+     "GmbH & Co. KG"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die AG ist eine Kapitalgesellschaft, die anderen sind Personengesellschaften."
+   },
+   {
+    "id": "uf13",
+    "typ": "wahl",
+    "kann": 3,
+    "frage": "Wonach verteilt das Gesetz den OHG-Gewinn seit 2024 vorrangig?",
+    "optionen": [
+     "Nach dem Beteiligungsverhältnis",
+     "4 % auf die Einlage, Rest nach Köpfen",
+     "Zu gleichen Teilen nach Köpfen"
+    ],
+    "richtig": 0,
+    "erklaerung": "Seit dem MoPeG gilt: vereinbarte Beteiligung, sonst Wert der Einlagen, erst zuletzt nach Köpfen – die 4-%-Regel ist abgeschafft."
+   },
+   {
+    "id": "uf16",
+    "typ": "folge",
+    "kann": 4,
+    "fall": "Bürokonzepte Köln KG: Murschall 30.000 €, Schruder 300.000 € Einlage. Gewinn 123.200 €.",
+    "frage": "Wie viel erhält Kommanditist Murschall nach Gesetz?",
+    "optionen": [
+     "11.200 €",
+     "61.600 €",
+     "12.320 €"
+    ],
+    "richtig": 0,
+    "erklaerung": "Verhältnis 1 : 10, also 11 Teile zu 11.200 €; Murschall bekommt einen Teil."
+   },
+   {
+    "id": "uf17",
+    "typ": "reihenfolge",
+    "kann": 4,
+    "frage": "Gewinnverteilung einer KG mit Vertragsregel: Reihenfolge?",
+    "schritte": [
+     "Vorabanteile berechnen (Zinsen, Sonderzuwendung)",
+     "Vorabanteile vom Gewinn abziehen",
+     "Restgewinn im vereinbarten Verhältnis teilen",
+     "Probe: Summe ergibt den Gesamtgewinn"
+    ]
+   },
+   {
+    "id": "uf18",
+    "typ": "luecke",
+    "kann": 4,
+    "text": "Seit 2024 wird der KG-Gewinn laut Gesetz vorrangig nach dem {Beteiligungsverhältnis} verteilt.",
+    "ablenker": [
+     "Haftungsrisiko",
+     "Arbeitseinsatz"
+    ],
+    "erklaerung": "Die alte Regel (4 % Zinsen, Rest „angemessen“) gilt seit dem MoPeG nicht mehr."
+   },
+   {
+    "id": "uf43",
+    "typ": "folge",
+    "kann": 4,
+    "fall": "Müller KG, Gewinn 155.000 €. Laut Vertrag 5 % Zinsen auf die Einlagen (zusammen 25.000 €), Müller erhält 16.000 € vorab.",
+    "frage": "Wie hoch ist der Restgewinn?",
+    "optionen": [
+     "114.000 €",
+     "130.000 €",
+     "139.000 €"
+    ],
+    "richtig": 0,
+    "erklaerung": "155.000 − 25.000 Zinsen − 16.000 Vorab = 114.000 €."
+   },
+   {
+    "id": "uf44",
+    "typ": "folge",
+    "kann": 4,
+    "fall": "Müller KG: Restgewinn 114.000 € wird 7 : 3 : 2 verteilt. Müller bekommt außerdem 12.500 € Zinsen und 16.000 € vorab.",
+    "frage": "Wie viel erhält Müller insgesamt?",
+    "optionen": [
+     "95.000 €",
+     "66.500 €",
+     "79.000 €"
+    ],
+    "richtig": 0,
+    "erklaerung": "114.000 : 12 Teile = 9.500 €; 7 Teile = 66.500 + 12.500 + 16.000 = 95.000 €."
+   },
+   {
+    "id": "uf19",
+    "typ": "folge",
+    "kann": 5,
+    "fall": "Autoland GmbH: Murschall hält 500.000 €, Nolte 250.000 € Anteile. Gewinn 75.000 €.",
+    "frage": "Wie viel erhält Nolte?",
+    "optionen": [
+     "25.000 €",
+     "37.500 €",
+     "50.000 €"
+    ],
+    "richtig": 0,
+    "erklaerung": "Verhältnis 2 : 1, also 3 Teile zu 25.000 €; Nolte bekommt einen Teil."
+   },
+   {
+    "id": "uf20",
+    "typ": "wahl",
+    "kann": 5,
+    "frage": "Wonach wird der GmbH-Gewinn laut Gesetz verteilt?",
+    "optionen": [
+     "Nach den Geschäftsanteilen",
+     "Nach Köpfen",
+     "Nach der Arbeitsleistung"
+    ],
+    "richtig": 0,
+    "erklaerung": "§ 29 GmbHG: Der Gewinn wird nach Geschäftsanteilen verteilt."
+   },
+   {
+    "id": "uf21",
+    "typ": "wisch",
+    "kann": 5,
+    "aussage": "Der Geschäftsführer einer GmbH bekommt automatisch einen größeren Gewinnanteil.",
+    "wahr": false,
+    "erklaerung": "Gewinn gibt es nur nach Geschäftsanteilen, die Arbeit wird über ein Gehalt bezahlt."
+   },
+   {
+    "id": "uf45",
+    "typ": "folge",
+    "kann": 5,
+    "fall": "GmbH mit Anteilen A 30.000 €, B 20.000 €, C 10.000 €. Gewinn 100.000 €, davon kommen 40.000 € in die Rücklagen.",
+    "frage": "Wie viel erhält A?",
+    "optionen": [
+     "30.000 €",
+     "50.000 €",
+     "20.000 €"
+    ],
+    "richtig": 0,
+    "erklaerung": "Ausgeschüttet werden 60.000 €; 3 : 2 : 1 ergibt 6 Teile zu 10.000 €, A bekommt 3 Teile."
+   },
+   {
+    "id": "uf46",
+    "typ": "wisch",
+    "kann": 5,
+    "aussage": "Gewinn, der in die Gewinnrücklagen kommt, wird nicht an die Gesellschafter ausgeschüttet.",
+    "wahr": true,
+    "erklaerung": "Erst den Rest nach den Rücklagen verteilt man nach Geschäftsanteilen."
+   },
+   {
+    "id": "uf22",
+    "typ": "istdas",
+    "kann": 6,
+    "fall": "Lena will allein einen kleinen Reifenhandel gründen, alles selbst entscheiden und hat wenig Kapital.",
+    "frage": "Welche Rechtsform passt?",
+    "optionen": [
+     "e. K.",
+     "AG",
+     "GmbH & Co. KG"
+    ],
+    "richtig": 0,
+    "erklaerung": "Das e. K. passt für eine Person mit wenig Kapital und voller Entscheidungsfreiheit."
+   },
+   {
+    "id": "uf23",
+    "typ": "koerbe",
+    "kann": 6,
+    "frage": "Spricht das für oder gegen das e. K.?",
+    "koerbe": [
+     "Dafür",
+     "Dagegen"
+    ],
+    "begriffe": [
+     [
+      "Volle Entscheidungsfreiheit",
+      0
+     ],
+     [
+      "Kein Mindestkapital nötig",
+      0
+     ],
+     [
+      "Haftung auch mit Privatvermögen",
+      1
+     ],
+     [
+      "Ganzer Gewinn gehört dem Inhaber",
+      0
+     ],
+     [
+      "Kapital kommt nur von einer Person",
+      1
+     ]
+    ]
+   },
+   {
+    "id": "uf24",
+    "typ": "wahl",
+    "kann": 6,
+    "frage": "Wann ist ein e. K. eher ungeeignet?",
+    "optionen": [
+     "Bei hohem Risiko und großem Kapitalbedarf",
+     "Bei einer Person mit wenig Kapital",
+     "Wenn man allein entscheiden will"
+    ],
+    "richtig": 0,
+    "erklaerung": "Der Inhaber haftet unbeschränkt und bringt das Kapital allein auf."
+   },
+   {
+    "id": "uf25",
+    "typ": "istdas",
+    "kann": 7,
+    "fall": "Zwei Freundinnen gründen eine Fahrzeugaufbereitung. Beide arbeiten mit und vertrauen sich voll.",
+    "frage": "Welche Rechtsform passt?",
+    "optionen": [
+     "OHG",
+     "KG",
+     "AG"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die OHG passt für gleichberechtigte Partner, die mitarbeiten und einander vertrauen."
+   },
+   {
+    "id": "uf26",
+    "typ": "warum",
+    "kann": 7,
+    "frage": "Ist die OHG gut für Partner, die sich kaum kennen?",
+    "optionen": [
+     "Nein",
+     "Ja"
+    ],
+    "richtig": 0,
+    "gruende": [
+     "Jeder haftet unbeschränkt auch für die anderen",
+     "Die OHG braucht 50.000 € Kapital",
+     "Nur ein Gesellschafter darf führen"
+    ],
+    "grundRichtig": 0,
+    "erklaerung": "In der OHG haften alle unbeschränkt, unmittelbar und solidarisch."
+   },
+   {
+    "id": "uf28",
+    "typ": "istdas",
+    "kann": 8,
+    "fall": "Anna braucht Kapital. Ihr Onkel gibt Geld, will aber nicht mitarbeiten und nicht voll haften.",
+    "frage": "Welche Rechtsform passt?",
+    "optionen": [
+     "KG mit Onkel als Kommanditist",
+     "OHG mit beiden als Gesellschafter",
+     "e. K. mit dem Onkel als Inhaber"
+    ],
+    "richtig": 0,
+    "erklaerung": "Der Kommanditist haftet nur mit seiner Einlage und führt keine Geschäfte."
+   },
+   {
+    "id": "uf29",
+    "typ": "wahl",
+    "kann": 8,
+    "frage": "Welche Rechte hat ein Kommanditist (Teilhafter)?",
+    "optionen": [
+     "Kontroll- und Widerspruchsrecht",
+     "Alleinige Geschäftsführung",
+     "Unbeschränkte Vertretung der KG"
+    ],
+    "richtig": 0,
+    "erklaerung": "Geschäftsführung und Vertretung liegen bei den Komplementären."
+   },
+   {
+    "id": "uf30",
+    "typ": "folge",
+    "kann": 8,
+    "fall": "Kommanditistin Schulze will für die KG ein weiteres Grundstück kaufen.",
+    "frage": "Darf sie das?",
+    "optionen": [
+     "Nein, sie führt keine Geschäfte",
+     "Ja, jeder Gesellschafter darf das",
+     "Ja, weil sie Kapital eingelegt hat"
+    ],
+    "richtig": 0,
+    "erklaerung": "Kommanditisten sind von der Geschäftsführung ausgeschlossen."
+   },
+   {
+    "id": "uf31",
+    "typ": "wahl",
+    "kann": 9,
+    "frage": "Wer haftet bei der GmbH & Co. KG unbeschränkt?",
+    "optionen": [
+     "Die Komplementär-GmbH",
+     "Die Kommanditisten",
+     "Der Geschäftsführer privat"
+    ],
+    "richtig": 0,
+    "erklaerung": "Vollhafter ist die GmbH, und die haftet nur mit ihrem Gesellschaftsvermögen."
+   },
+   {
+    "id": "uf32",
+    "typ": "istdas",
+    "kann": 9,
+    "fall": "Familienunternehmer Weber übergibt an seine Kinder. Er will die KG behalten, aber niemand soll privat voll haften.",
+    "frage": "Welche Rechtsform passt?",
+    "optionen": [
+     "GmbH & Co. KG",
+     "OHG",
+     "e. K."
+    ],
+    "richtig": 0,
+    "erklaerung": "Die GmbH & Co. KG verbindet die KG mit Haftungsbeschränkung, z. B. bei der Nachfolge."
+   },
+   {
+    "id": "uf34",
+    "typ": "istdas",
+    "kann": 10,
+    "fall": "Tim will allein einen Onlinehandel für Autoteile gründen, aber nicht privat haften. Er hat 30.000 €.",
+    "frage": "Welche Rechtsform passt?",
+    "optionen": [
+     "GmbH",
+     "AG",
+     "OHG"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die GmbH beschränkt die Haftung, braucht 25.000 € und geht mit einer Person."
+   },
+   {
+    "id": "uf35",
+    "typ": "wisch",
+    "kann": 10,
+    "aussage": "Eine GmbH kann auch von einer einzigen Person gegründet werden.",
+    "wahr": true,
+    "erklaerung": "Für die GmbH reicht ein Gründer, das GmbH-Gesetz verlangt keine zwei Personen."
+   },
+   {
+    "id": "uf36",
+    "typ": "folge",
+    "kann": 10,
+    "fall": "Bei der kfzteile.de GmbH geht der Geschäftsführer in Rente.",
+    "frage": "Was passiert?",
+    "optionen": [
+     "Die Gesellschafter bestellen einen neuen",
+     "Die GmbH muss aufgelöst werden",
+     "Die GmbH wird zu einer KG"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Gesellschafterversammlung bestellt einen neuen Geschäftsführer, die GmbH bleibt bestehen."
+   },
+   {
+    "id": "uf42",
+    "typ": "blitz",
+    "kann": 10,
+    "frage": "Drei Freunde wollen mitarbeiten, mitentscheiden, nicht privat haften und haben 60.000 €. Rechtsform und drei Argumente?",
+    "antwort": "GmbH: 1. Haftung nur mit dem Gesellschaftsvermögen, das Privatvermögen bleibt geschützt. 2. 60.000 € reichen für das Mindeststammkapital von 25.000 €. 3. Alle drei können als Gesellschafter bzw. Geschäftsführer mitarbeiten und mitentscheiden.",
+    "kontrolle": {
+     "frage": "Warum reicht das Kapital der drei Freunde?",
+     "optionen": [
+      "Das Mindeststammkapital ist 25.000 €",
+      "Das Mindestkapital ist 50.000 €",
+      "Eine GmbH braucht kein Kapital"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "uf37",
+    "typ": "istdas",
+    "kann": 11,
+    "fall": "Ein Hersteller braucht Milliarden für E-Autos und will Geld von vielen Anlegern über die Börse.",
+    "frage": "Welche Rechtsform passt?",
+    "optionen": [
+     "AG",
+     "GmbH",
+     "KG"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die AG eignet sich bei sehr großem Kapitalbedarf und vielen Geldgebern."
+   },
+   {
+    "id": "uf38",
+    "typ": "folge",
+    "kann": 11,
+    "fall": "Lisa kauft Aktien der Meteor AG.",
+    "frage": "Wie wird sie am Gewinn beteiligt?",
+    "optionen": [
+     "Über die Dividende",
+     "Über ein Geschäftsführergehalt",
+     "Über 4 % Zinsen auf die Einlage"
+    ],
+    "richtig": 0,
+    "erklaerung": "Aktionäre erhalten eine Dividende, über die die Hauptversammlung entscheidet."
+   }
+  ]
+ },
+ {
+  "id": "kaufmann",
+  "titel": "Kaufmann, Handelsregister & Firma",
+  "beschreibung": "Kaufmannsarten, Handelsregister, Wirkung der Eintragung, Firmenarten und Firmengrundsätze.",
+  "kannSaetze": [
+   "Ich kann erklären, was das Handelsregister ist, wie es aufgebaut ist und wo es geführt wird.",
+   "Ich kann zwischen deklaratorischer und konstitutiver Wirkung unterscheiden.",
+   "Ich kann erläutern, wer „Kaufmann nach HGB“ ist.",
+   "Ich kann zwischen Ist-, Kann- und Formkaufmann unterscheiden.",
+   "Ich kann Beispiele für Kriterien nennen, anhand derer bestimmt wird, ob es sich bei einem Gewerbe um einen „in kaufmännischer Weise eingerichteten Geschäftsbetrieb“ handelt.",
+   "Ich kann einen Unternehmer dahingehend beraten, ob er sich in das Handelsregister eintragen lassen sollte oder nicht, indem ich Vor- und Nachteile darstelle.",
+   "Ich kann den Begriff „Firma“ definieren.",
+   "Ich kann zwischen den vier Firmenarten unterscheiden.",
+   "Ich kann die fünf Firmengrundsätze erläutern sowie entsprechende Beispiele nennen."
+  ],
+  "karten": [
+   {
+    "id": "kf02",
+    "typ": "koerbe",
+    "kann": 1,
+    "frage": "In welche Abteilung gehört das Unternehmen?",
+    "koerbe": [
+     "Abteilung A",
+     "Abteilung B"
+    ],
+    "begriffe": [
+     [
+      "Autohaus Müller e. K.",
+      0
+     ],
+     [
+      "Speed Cars GmbH",
+      1
+     ],
+     [
+      "Oldtimerfreunde OHG",
+      0
+     ],
+     [
+      "Premium Fahrzeuge AG",
+      1
+     ],
+     [
+      "Isoplan GmbH & Co. KG",
+      0
+     ]
+    ]
+   },
+   {
+    "id": "kf04",
+    "typ": "koerbe",
+    "kann": 2,
+    "frage": "Welche Wirkung hat die Eintragung?",
+    "koerbe": [
+     "deklaratorisch",
+     "konstitutiv"
+    ],
+    "begriffe": [
+     [
+      "Istkaufmann",
+      0
+     ],
+     [
+      "GmbH",
+      1
+     ],
+     [
+      "Kannkaufmann",
+      1
+     ],
+     [
+      "AG",
+      1
+     ],
+     [
+      "OHG mit kaufmännischem Betrieb",
+      0
+     ]
+    ]
+   },
+   {
+    "id": "kf05",
+    "typ": "blitz",
+    "kann": 2,
+    "frage": "Was ist der Unterschied zwischen deklaratorisch und konstitutiv?",
+    "antwort": "Deklaratorisch (rechtsbezeugend): macht nur bekannt, was schon gilt. Konstitutiv (rechtserzeugend): erst die Eintragung erzeugt die Rechtswirkung.",
+    "kontrolle": {
+     "frage": "Was bedeutet konstitutiv?",
+     "optionen": [
+      "rechtserzeugend",
+      "rechtsbezeugend",
+      "rechtsaufhebend"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "kf06",
+    "typ": "istdas",
+    "kann": 2,
+    "fall": "Thomas Gehlen hat eine kleine Autovermittlung ohne kaufmännischen Betrieb und lässt sich eintragen.",
+    "frage": "Welche Wirkung hat die Eintragung?",
+    "optionen": [
+     "konstitutiv",
+     "deklaratorisch",
+     "gar keine"
+    ],
+    "richtig": 0,
+    "erklaerung": "Erst durch die freiwillige Eintragung wird er Kaufmann."
+   },
+   {
+    "id": "kf07",
+    "typ": "reihenfolge",
+    "kann": 2,
+    "frage": "Wie entsteht eine GmbH?",
+    "schritte": [
+     "Gesellschaftsvertrag notariell beurkunden",
+     "Stammkapital einzahlen",
+     "Beim Handelsregister anmelden",
+     "Eintragung: Die GmbH entsteht"
+    ]
+   },
+   {
+    "id": "kf33",
+    "typ": "wisch",
+    "kann": 2,
+    "aussage": "Ein Istkaufmann wird erst durch die Eintragung ins Handelsregister zum Kaufmann.",
+    "wahr": false,
+    "erklaerung": "Beim Istkaufmann wirkt die Eintragung deklaratorisch, Kaufmann ist er schon vorher."
+   },
+   {
+    "id": "kf38",
+    "typ": "folge",
+    "kann": 2,
+    "fall": "Frau Ahrens erteilt Herrn Yilmaz am 2. Mai ausdrücklich Prokura. Eingetragen wird sie am 25. Mai, am 10. Mai kauft er ein Diagnosegerät.",
+    "frage": "Ist der Kauf wirksam?",
+    "optionen": [
+     "Ja, die Prokura gilt ab der Erteilung",
+     "Nein, erst ab der Eintragung",
+     "Nur, wenn Frau Ahrens zustimmt"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Eintragung wirkt deklaratorisch: Sie macht die schon bestehende Prokura nur öffentlich bekannt."
+   },
+   {
+    "id": "kf39",
+    "typ": "wisch",
+    "kann": 2,
+    "aussage": "Weil die Eintragung der Prokura nur deklaratorisch wirkt, muss sie nicht eingetragen werden.",
+    "wahr": false,
+    "erklaerung": "Die Prokura muss trotzdem ins Handelsregister eingetragen werden, sie gilt aber schon ab der Erteilung."
+   },
+   {
+    "id": "kf08",
+    "typ": "luecke",
+    "kann": 3,
+    "text": "Kaufmann nach HGB ist, wer ein {Handelsgewerbe} betreibt.",
+    "ablenker": [
+     "Kleingewerbe",
+     "freien Beruf"
+    ],
+    "erklaerung": "Ein Handelsgewerbe erfordert einen in kaufmännischer Weise eingerichteten Geschäftsbetrieb."
+   },
+   {
+    "id": "kf09",
+    "typ": "wisch",
+    "kann": 3,
+    "aussage": "Eine Ärztin mit großer Praxis kann sich als Kauffrau eintragen lassen.",
+    "wahr": false,
+    "erklaerung": "Freiberufler wie Ärzte betreiben kein Gewerbe und können nicht als Einzelkaufmann eingetragen werden."
+   },
+   {
+    "id": "kf10",
+    "typ": "wahl",
+    "kann": 3,
+    "frage": "Welches Gesetz gilt für Kaufleute zusätzlich zum BGB?",
+    "optionen": [
+     "Das HGB",
+     "Das BBiG",
+     "Das BetrVG"
+    ],
+    "richtig": 0,
+    "erklaerung": "Für Kaufleute gilt das strengere Handelsgesetzbuch."
+   },
+   {
+    "id": "kf32",
+    "typ": "wisch",
+    "kann": 3,
+    "aussage": "Wer eine kaufmännische Ausbildung abgeschlossen hat, ist Kaufmann nach HGB.",
+    "wahr": false,
+    "erklaerung": "Kaufmann ist, wer ein Handelsgewerbe betreibt, der Berufsabschluss spielt keine Rolle."
+   },
+   {
+    "id": "kf11",
+    "typ": "paare",
+    "kann": 4,
+    "frage": "Ordne die Kaufmannsarten zu.",
+    "paare": [
+     [
+      "Istkaufmann",
+      "hat kaufmännischen Betrieb"
+     ],
+     [
+      "Kannkaufmann",
+      "freiwillig eingetragen"
+     ],
+     [
+      "Formkaufmann",
+      "durch Rechtsform (GmbH, AG)"
+     ],
+     [
+      "Kein Kaufmann",
+      "Rechtsanwältin mit Kanzlei"
+     ]
+    ]
+   },
+   {
+    "id": "kf12",
+    "typ": "istdas",
+    "kann": 4,
+    "fall": "Herr Becker führt ein großes Autohaus mit 60 Mitarbeitern als Einzelunternehmer.",
+    "frage": "Welche Kaufmannsart?",
+    "optionen": [
+     "Istkaufmann",
+     "Kannkaufmann",
+     "Formkaufmann"
+    ],
+    "richtig": 0,
+    "erklaerung": "Er hat einen kaufmännischen Geschäftsbetrieb und ist schon dadurch Kaufmann."
+   },
+   {
+    "id": "kf13",
+    "typ": "istdas",
+    "kann": 4,
+    "fall": "Die Sitec GmbH hat mehrere Angestellte, macht aber noch keinen Gewinn.",
+    "frage": "Welche Kaufmannsart?",
+    "optionen": [
+     "Formkaufmann",
+     "Kein Kaufmann",
+     "Kannkaufmann"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die GmbH ist durch ihre Rechtsform Kaufmann, egal wie groß oder erfolgreich."
+   },
+   {
+    "id": "kf14",
+    "typ": "istdas",
+    "kann": 4,
+    "fall": "Frau Klein hat ein kleines Ersatzteilgeschäft und ließ sich freiwillig eintragen.",
+    "frage": "Welche Kaufmannsart?",
+    "optionen": [
+     "Kannkaufmann",
+     "Istkaufmann",
+     "Formkaufmann"
+    ],
+    "richtig": 0,
+    "erklaerung": "Ohne kaufmännischen Betrieb wird sie erst durch die freiwillige Eintragung Kauffrau."
+   },
+   {
+    "id": "kf16",
+    "typ": "ausreisser",
+    "kann": 5,
+    "frage": "Was ist kein Kriterium für einen kaufmännischen Geschäftsbetrieb?",
+    "begriffe": [
+     "Alter des Inhabers",
+     "Zahl der Mitarbeiter",
+     "Höhe des Umsatzes",
+     "Aufnahme von Bankkrediten"
+    ],
+    "richtig": 0,
+    "erklaerung": "Es zählen Größe und Umfang des Betriebs, nicht das Alter des Inhabers."
+   },
+   {
+    "id": "kf17",
+    "typ": "wisch",
+    "kann": 5,
+    "aussage": "Ab genau 500.000 € Umsatz ist man automatisch Istkaufmann.",
+    "wahr": false,
+    "erklaerung": "Feste Grenzwerte gibt es nicht, entscheidend ist eine Gesamtbetrachtung."
+   },
+   {
+    "id": "kf18",
+    "typ": "folge",
+    "kann": 5,
+    "fall": "Meister Karl startet allein mit kleiner Werkstatt, wenigen Kunden und überschaubarem Umsatz.",
+    "frage": "Muss er sich eintragen lassen?",
+    "optionen": [
+     "Nein, er ist Kleingewerbetreibender",
+     "Ja, das muss jeder Gewerbetreibende",
+     "Ja, weil er Fahrzeuge repariert"
+    ],
+    "richtig": 0,
+    "erklaerung": "Sein Betrieb braucht keine kaufmännische Einrichtung, die Eintragung ist freiwillig."
+   },
+   {
+    "id": "kf34",
+    "typ": "blitz",
+    "kann": 5,
+    "frage": "Lisa Brandt: Reifenhandel mit 3 Filialen, 15 Mitarbeitenden, 2 Mio. € Umsatz, Lieferantenkrediten, nicht eingetragen. Kauffrau? Begründe mit drei Kriterien.",
+    "antwort": "Ja, Istkauffrau: Ihr Gewerbe braucht nach Art und Umfang einen kaufmännischen Geschäftsbetrieb – z. B. mehrere Filialen, viele Mitarbeitende, hoher Umsatz, Kredite. Die fehlende Eintragung ändert nichts (deklaratorisch).",
+    "kontrolle": {
+     "frage": "Welche Kaufmannsart liegt vor?",
+     "optionen": [
+      "Istkauffrau",
+      "Kannkauffrau",
+      "Formkauffrau"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "kf19",
+    "typ": "koerbe",
+    "kann": 6,
+    "frage": "Gilt das mit oder ohne Eintragung?",
+    "koerbe": [
+     "Mit Eintragung",
+     "Ohne Eintragung"
+    ],
+    "begriffe": [
+     [
+      "Prokura kann erteilt werden",
+      0
+     ],
+     [
+      "Vereinfachte Aufzeichnungen genügen",
+      1
+     ],
+     [
+      "Firma ist übertragbar",
+      0
+     ],
+     [
+      "Nur GbR als Rechtsform möglich",
+      1
+     ],
+     [
+      "Ware sofort prüfen und Mängel rügen",
+      0
+     ]
+    ]
+   },
+   {
+    "id": "kf20",
+    "typ": "warum",
+    "kann": 6,
+    "frage": "Kann eine Eintragung für Meister Karl sinnvoll sein?",
+    "optionen": [
+     "Ja, zum Beispiel wegen der Firma",
+     "Nein, sie bringt nur Nachteile"
+    ],
+    "richtig": 0,
+    "gruende": [
+     "Die Firma kann später verkauft oder vererbt werden",
+     "Er muss dann keine Bücher mehr führen",
+     "Er haftet dann nicht mehr privat"
+    ],
+    "grundRichtig": 0,
+    "erklaerung": "Die Firma ist übertragbar und steigert den Unternehmenswert."
+   },
+   {
+    "id": "kf21",
+    "typ": "wahl",
+    "kann": 6,
+    "frage": "Welcher Nachteil entsteht durch die Eintragung?",
+    "optionen": [
+     "Volle Buchführungspflicht nach HGB",
+     "Keine Firma mehr möglich",
+     "Keine Prokura mehr möglich"
+    ],
+    "richtig": 0,
+    "erklaerung": "Eingetragene Kaufleute müssen grundsätzlich Bücher führen und bilanzieren; nur kleine Einzelkaufleute (bis 800.000 € Umsatz und 80.000 € Gewinn) sind nach § 241a HGB befreit."
+   },
+   {
+    "id": "kf35",
+    "typ": "blitz",
+    "kann": 6,
+    "frage": "Nenne zwei Vorteile, wenn Meister Karl sich NICHT eintragen lässt, und erkläre sie.",
+    "antwort": "Es gilt das BGB statt des strengeren HGB; vereinfachte Aufzeichnungen statt Buchführung mit Inventar und Bilanz (spart Zeit und Kosten); keine sofortige Prüf- und Rügepflicht (Mängel bis 2 Jahre reklamierbar); keine Kosten und kein Aufwand für die Eintragung.",
+    "kontrolle": {
+     "frage": "Welches Recht gilt für Karl ohne Eintragung?",
+     "optionen": [
+      "Das BGB",
+      "Das HGB",
+      "Das GmbHG"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "kf22",
+    "typ": "blitz",
+    "kann": 7,
+    "frage": "Was ist eine Firma?",
+    "antwort": "Der Name eines Kaufmanns, unter dem er Geschäfte betreibt, unterschreibt, klagt und verklagt werden kann.",
+    "kontrolle": {
+     "frage": "Woraus besteht eine Firma?",
+     "optionen": [
+      "Firmenkern und Rechtsformzusatz",
+      "Name und Anschrift",
+      "Logo und Werbespruch"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "kf23",
+    "typ": "wisch",
+    "kann": 7,
+    "aussage": "„Firma“ ist rechtlich ein anderes Wort für Betrieb.",
+    "wahr": false,
+    "erklaerung": "Rechtlich ist die Firma nur der Name des Kaufmanns."
+   },
+   {
+    "id": "kf31",
+    "typ": "wisch",
+    "kann": 7,
+    "aussage": "Auch Kleingewerbetreibende ohne Eintragung führen eine Firma.",
+    "wahr": false,
+    "erklaerung": "Eine Firma haben nur Kaufleute; ein Ladenschild ist nur eine Geschäftsbezeichnung."
+   },
+   {
+    "id": "kf25",
+    "typ": "paare",
+    "kann": 8,
+    "frage": "Ordne die Firmenarten zu.",
+    "paare": [
+     [
+      "Personenfirma",
+      "Pietsch e. K."
+     ],
+     [
+      "Sachfirma",
+      "Computer KG"
+     ],
+     [
+      "Fantasiefirma",
+      "P&C GmbH & Co. KG"
+     ],
+     [
+      "Gemischte Firma",
+      "Computer Pietsch OHG"
+     ]
+    ]
+   },
+   {
+    "id": "kf26",
+    "typ": "istdas",
+    "kann": 8,
+    "fall": "Ein Teilehändler nennt sich „Zentrix GmbH“.",
+    "frage": "Welche Firmenart ist das?",
+    "optionen": [
+     "Fantasiefirma",
+     "Sachfirma",
+     "Personenfirma"
+    ],
+    "richtig": 0,
+    "erklaerung": "Der Kern ist ein erfundenes Wort, weder Person noch Sache."
+   },
+   {
+    "id": "kf27",
+    "typ": "istdas",
+    "kann": 8,
+    "fall": "Ein Reifenhandel heißt „Reifen Müller OHG“.",
+    "frage": "Welche Firmenart ist das?",
+    "optionen": [
+     "Gemischte Firma",
+     "Personenfirma",
+     "Fantasiefirma"
+    ],
+    "richtig": 0,
+    "erklaerung": "Der Kern enthält eine Sache (Reifen) und eine Person (Müller)."
+   },
+   {
+    "id": "kf28",
+    "typ": "istdas",
+    "kann": 9,
+    "fall": "Einzelunternehmer König nennt sein Geschäft „Autohaus König AG“.",
+    "frage": "Gegen welchen Grundsatz verstößt er?",
+    "optionen": [
+     "Firmenwahrheit",
+     "Firmenausschließlichkeit",
+     "Firmenbeständigkeit"
+    ],
+    "richtig": 0,
+    "erklaerung": "Der Zusatz AG täuscht über die tatsächliche Rechtsform, das verstößt gegen die Firmenwahrheit."
+   },
+   {
+    "id": "kf29",
+    "typ": "folge",
+    "kann": 9,
+    "fall": "Im Ort gibt es schon das „Autohaus Meier e. K.“. Ein zweiter Meier will denselben Namen.",
+    "frage": "Was gilt?",
+    "optionen": [
+     "Nicht erlaubt: Firmenausschließlichkeit",
+     "Erlaubt: Firmenbeständigkeit",
+     "Erlaubt: Firmeneinheit"
+    ],
+    "richtig": 0,
+    "erklaerung": "An einem Ort darf es keine zwei gleichen Firmen geben."
+   },
+   {
+    "id": "kf30",
+    "typ": "paare",
+    "kann": 9,
+    "frage": "Ordne die Firmengrundsätze zu.",
+    "paare": [
+     [
+      "Firmenbeständigkeit",
+      "Name bleibt bei Inhaberwechsel"
+     ],
+     [
+      "Firmenöffentlichkeit",
+      "Eintragung ins Handelsregister"
+     ],
+     [
+      "Firmeneinheit",
+      "nur eine Firma je Geschäft"
+     ],
+     [
+      "Firmenausschließlichkeit",
+      "kein gleicher Name am Ort"
+     ]
+    ]
+   },
+   {
+    "id": "kf36",
+    "typ": "istdas",
+    "kann": 9,
+    "fall": "Die „Reifenwelt GmbH“ verkauft ausschließlich Fahrräder.",
+    "frage": "Gegen welchen Grundsatz verstößt sie?",
+    "optionen": [
+     "Firmenwahrheit",
+     "Firmenklarheit",
+     "Firmenbeständigkeit"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Firma darf nicht über Art oder Umfang des Geschäfts täuschen."
+   },
+   {
+    "id": "kf37",
+    "typ": "istdas",
+    "kann": 9,
+    "fall": "Lena Roth heiratet und heißt jetzt Wolf. Ihre Firma bleibt „Lena Roth e. Kfr.“.",
+    "frage": "Welcher Grundsatz erlaubt das?",
+    "optionen": [
+     "Firmenbeständigkeit",
+     "Firmenwahrheit",
+     "Firmenöffentlichkeit"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Firma darf bei Namensänderung oder Inhaberwechsel weitergeführt werden."
+   }
+  ]
+ },
+ {
+  "id": "vollmachten",
+  "titel": "Vollmachten",
+  "beschreibung": "Prokura und Handlungsvollmacht: Arten, Unterschiede, Umfang und Rangfolge.",
+  "kannSaetze": [
+   "Ich kann erläutern, was man allgemein unter einer Vollmacht versteht.",
+   "Ich kann zwischen den drei Arten der Prokura unterscheiden.",
+   "Ich kann zwischen den vier Arten der Handlungsvollmacht unterscheiden.",
+   "Ich kann den Unterschied zwischen Prokura und Handlungsvollmacht erklären.",
+   "Ich kann den Umfang von Handlungsvollmachten und Prokura beschreiben.",
+   "Ich kann alle Vollmachten in eine Rangfolge bringen (nach Umfang geordnet)."
+  ],
+  "karten": [
+   {
+    "id": "vm01",
+    "typ": "blitz",
+    "kann": 1,
+    "frage": "Was ist eine Vollmacht?",
+    "antwort": "Eine durch Rechtsgeschäft erteilte Vertretungsmacht: Der Bevollmächtigte handelt im fremden Namen.",
+    "kontrolle": {
+     "frage": "In wessen Namen handelt ein Bevollmächtigter?",
+     "optionen": [
+      "Im Namen des Vollmachtgebers",
+      "Im eigenen Namen",
+      "Im Namen der IHK"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "vm03",
+    "typ": "luecke",
+    "kann": 1,
+    "text": "Wer eine Vollmacht hat, handelt im {fremden} Namen.",
+    "ablenker": [
+     "eigenen",
+     "öffentlichen"
+    ],
+    "erklaerung": "Der Bevollmächtigte vertritt den Vollmachtgeber."
+   },
+   {
+    "id": "vm05",
+    "typ": "paare",
+    "kann": 2,
+    "frage": "Ordne die Arten der Prokura zu.",
+    "paare": [
+     [
+      "Einzelprokura",
+      "vertritt allein das ganze Unternehmen"
+     ],
+     [
+      "Filialprokura",
+      "vertritt nur eine Filiale"
+     ],
+     [
+      "Gesamtprokura",
+      "vertritt nur gemeinsam mit anderen"
+     ]
+    ]
+   },
+   {
+    "id": "vm06",
+    "typ": "istdas",
+    "kann": 2,
+    "fall": "Frau Yilmaz darf Verträge nur zusammen mit einem zweiten Prokuristen unterschreiben.",
+    "frage": "Welche Prokura hat sie?",
+    "optionen": [
+     "Gesamtprokura",
+     "Einzelprokura",
+     "Filialprokura"
+    ],
+    "richtig": 0,
+    "erklaerung": "Bei der Gesamtprokura sind mindestens zwei Unterschriften nötig."
+   },
+   {
+    "id": "vm07",
+    "typ": "istdas",
+    "kann": 2,
+    "fall": "Herr Fleck darf als Prokurist nur für die neue Kölner Filiale handeln.",
+    "frage": "Welche Prokura hat er?",
+    "optionen": [
+     "Filialprokura",
+     "Gesamtprokura",
+     "Einzelprokura"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Filialprokura ist auf eine Niederlassung beschränkt."
+   },
+   {
+    "id": "vm32",
+    "typ": "ausreisser",
+    "kann": 2,
+    "frage": "Was ist keine Art der Prokura?",
+    "begriffe": [
+     "Artprokura",
+     "Einzelprokura",
+     "Filialprokura",
+     "Gesamtprokura"
+    ],
+    "richtig": 0,
+    "erklaerung": "Es gibt drei Arten der Prokura: Einzel-, Filial- und Gesamtprokura; „Art…“ gibt es nur bei der Handlungsvollmacht (Artvollmacht)."
+   },
+   {
+    "id": "vm09",
+    "typ": "paare",
+    "kann": 3,
+    "frage": "Ordne die Arten der Handlungsvollmacht zu.",
+    "paare": [
+     [
+      "Allgemeine Handlungsvollmacht",
+      "alle gewöhnlichen Geschäfte"
+     ],
+     [
+      "Artvollmacht",
+      "Geschäfte einer bestimmten Art"
+     ],
+     [
+      "Einzelvollmacht",
+      "ein bestimmtes Geschäft"
+     ],
+     [
+      "Gesamthandlungsvollmacht",
+      "nur gemeinsam mit anderen"
+     ]
+    ]
+   },
+   {
+    "id": "vm10",
+    "typ": "istdas",
+    "kann": 3,
+    "fall": "Azubi Can soll einmalig einen verkauften Neuwagen bei der Zulassungsstelle anmelden.",
+    "frage": "Welche Vollmacht braucht er?",
+    "optionen": [
+     "Einzelvollmacht",
+     "Artvollmacht",
+     "Allgemeine Handlungsvollmacht"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Einzelvollmacht gilt für ein ganz bestimmtes Geschäft."
+   },
+   {
+    "id": "vm11",
+    "typ": "istdas",
+    "kann": 3,
+    "fall": "Die Gebrauchtwagendisponentin kauft regelmäßig Gebrauchtwagen für das Autohaus ein.",
+    "frage": "Welche Vollmacht hat sie?",
+    "optionen": [
+     "Artvollmacht",
+     "Einzelvollmacht",
+     "Gesamtprokura"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Artvollmacht gilt dauerhaft für Geschäfte einer bestimmten Art."
+   },
+   {
+    "id": "vm12",
+    "typ": "ausreisser",
+    "kann": 3,
+    "frage": "Was ist keine Art der Handlungsvollmacht?",
+    "begriffe": [
+     "Gesamtprokura",
+     "Artvollmacht",
+     "Einzelvollmacht",
+     "Allgemeine Handlungsvollmacht"
+    ],
+    "richtig": 0,
+    "erklaerung": "Die Gesamtprokura ist eine Art der Prokura."
+   },
+   {
+    "id": "vm14",
+    "typ": "koerbe",
+    "kann": 4,
+    "frage": "Prokura oder Handlungsvollmacht?",
+    "koerbe": [
+     "Prokura",
+     "Handlungsvollmacht"
+    ],
+    "begriffe": [
+     [
+      "Muss ausdrücklich erteilt werden",
+      0
+     ],
+     [
+      "Wird ins Handelsregister eingetragen",
+      0
+     ],
+     [
+      "Kann auch durch Duldung entstehen",
+      1
+     ],
+     [
+      "Auch ein Prokurist kann sie erteilen",
+      1
+     ],
+     [
+      "Nur der Inhaber kann sie erteilen",
+      0
+     ]
+    ]
+   },
+   {
+    "id": "vm15",
+    "typ": "warum",
+    "kann": 4,
+    "frage": "Kann ein Prokurist einem Kollegen Prokura erteilen?",
+    "optionen": [
+     "Nein",
+     "Ja"
+    ],
+    "richtig": 0,
+    "gruende": [
+     "Prokura erteilen ist ein Grundlagengeschäft des Inhabers",
+     "Prokuristen dürfen gar keine Vollmachten erteilen",
+     "Nur die IHK darf Prokura vergeben"
+    ],
+    "grundRichtig": 0,
+    "erklaerung": "Grundlagengeschäfte bleiben dem Inhaber vorbehalten, Handlungsvollmacht darf der Prokurist aber erteilen."
+   },
+   {
+    "id": "vm16",
+    "typ": "wisch",
+    "kann": 4,
+    "aussage": "Die Eintragung der Prokura ins Handelsregister wirkt konstitutiv.",
+    "wahr": false,
+    "erklaerung": "Sie wirkt deklaratorisch, die Prokura gilt schon mit der ausdrücklichen Erteilung."
+   },
+   {
+    "id": "vm17",
+    "typ": "blitz",
+    "kann": 4,
+    "frage": "Was ist der Hauptunterschied zwischen Prokura und allgemeiner Handlungsvollmacht?",
+    "antwort": "Prokura: alle Geschäfte, die irgendein Handelsgewerbe mit sich bringt, auch außergewöhnliche. Handlungsvollmacht: nur gewöhnliche Geschäfte dieses Betriebs.",
+    "kontrolle": {
+     "frage": "Wer darf außergewöhnliche Geschäfte abschließen?",
+     "optionen": [
+      "Der Prokurist",
+      "Der Handlungsbevollmächtigte",
+      "Beide ohne Einschränkung"
+     ],
+     "richtig": 0
+    }
+   },
+   {
+    "id": "vm28",
+    "typ": "wisch",
+    "kann": 4,
+    "aussage": "Die Handlungsvollmacht wird wie die Prokura ins Handelsregister eingetragen.",
+    "wahr": false,
+    "erklaerung": "Nur die Prokura wird eingetragen, die Handlungsvollmacht ist formlos."
+   },
+   {
+    "id": "vm31",
+    "typ": "wahl",
+    "kann": 4,
+    "frage": "Wer darf einem Mitarbeiter eine Filialprokura erteilen?",
+    "optionen": [
+     "Nur der Inhaber",
+     "Ein Gesamtprokurist",
+     "Ein Handlungsbevollmächtigter"
+    ],
+    "richtig": 0,
+    "erklaerung": "Prokura erteilen ist ein Grundlagengeschäft, das nur der Inhaber vornehmen darf."
+   },
+   {
+    "id": "vm18",
+    "typ": "folge",
+    "kann": 5,
+    "fall": "Herr Murschall ist im Urlaub. Prokurist Fleck will das Nachbargrundstück kaufen.",
+    "frage": "Darf er das?",
+    "optionen": [
+     "Ja, das deckt die Prokura",
+     "Nur mit einer Sondervollmacht",
+     "Nein, das darf nur der Inhaber"
+    ],
+    "richtig": 0,
+    "erklaerung": "Grundstücke kaufen darf ein Prokurist, verkaufen oder belasten nur mit Sondervollmacht."
+   },
+   {
+    "id": "vm20",
+    "typ": "koerbe",
+    "kann": 5,
+    "frage": "Darf ein Prokurist das?",
+    "koerbe": [
+     "Ja",
+     "Nein"
+    ],
+    "begriffe": [
+     [
+      "Kredit aufnehmen",
+      0
+     ],
+     [
+      "Neuwagen einkaufen",
+      0
+     ],
+     [
+      "Bilanz unterschreiben",
+      1
+     ],
+     [
+      "Prozess führen",
+      0
+     ],
+     [
+      "Insolvenz anmelden",
+      1
+     ],
+     [
+      "Geschäft verkaufen",
+      1
+     ]
+    ]
+   },
+   {
+    "id": "vm21",
+    "typ": "istdas",
+    "kann": 5,
+    "fall": "Die Verkaufsleiterin hat allgemeine Handlungsvollmacht und will einen Bankkredit aufnehmen.",
+    "frage": "Darf sie das?",
+    "optionen": [
+     "Nur mit einer Sondervollmacht",
+     "Ja, ohne Einschränkung",
+     "Nein, unter keinen Umständen"
+    ],
+    "richtig": 0,
+    "erklaerung": "Darlehen, Wechsel und Prozesse brauchen bei der Handlungsvollmacht eine Sondervollmacht."
+   },
+   {
+    "id": "vm22",
+    "typ": "wisch",
+    "kann": 5,
+    "aussage": "Wer allgemeine Handlungsvollmacht hat, darf Personal einstellen.",
+    "wahr": true,
+    "erklaerung": "Personal einstellen ist ein gewöhnliches Geschäft."
+   },
+   {
+    "id": "vm26",
+    "typ": "wisch",
+    "kann": 5,
+    "aussage": "Die Prokura kann intern beschränkt werden, gegenüber Dritten gilt die Beschränkung nicht.",
+    "wahr": true,
+    "erklaerung": "Der Umfang der Prokura ist Dritten gegenüber nicht beschränkbar (§ 50 HGB)."
+   },
+   {
+    "id": "vm27",
+    "typ": "istdas",
+    "kann": 5,
+    "fall": "Prokurist Fleck soll intern nur bis 10.000 € einkaufen. Er kauft trotzdem einen Wagen für 30.000 €.",
+    "frage": "Ist der Kauf gegenüber dem Verkäufer wirksam?",
+    "optionen": [
+     "Ja, die Grenze gilt nur intern",
+     "Nein, er hat die Grenze überschritten",
+     "Nur, wenn der Inhaber zustimmt"
+    ],
+    "richtig": 0,
+    "erklaerung": "Nach außen gilt die volle Prokura, intern kann Fleck aber Ärger mit dem Chef bekommen."
+   },
+   {
+    "id": "vm29",
+    "typ": "istdas",
+    "kann": 5,
+    "fall": "Die Werkstatt braucht für einen Kundenauftrag neue Bremsscheiben.",
+    "frage": "Welche Befugnis reicht für die Bestellung?",
+    "optionen": [
+     "Handlungsvollmacht",
+     "Erst Prokura",
+     "Nur der Inhaber"
+    ],
+    "richtig": 0,
+    "erklaerung": "Ersatzteile bestellen ist ein gewöhnliches Geschäft, dafür reicht Handlungsvollmacht."
+   },
+   {
+    "id": "vm30",
+    "typ": "folge",
+    "kann": 5,
+    "fall": "Das Autohaus braucht dringend einen Bankkredit. Sondervollmachten wurden nicht erteilt.",
+    "frage": "Wer darf den Kredit aufnehmen?",
+    "optionen": [
+     "Prokuristen und der Inhaber",
+     "Auch Handlungsbevollmächtigte",
+     "Nur der Inhaber selbst"
+    ],
+    "richtig": 0,
+    "erklaerung": "Prokuristen dürfen Kredite aufnehmen, Handlungsbevollmächtigte nur mit Sondervollmacht."
+   },
+   {
+    "id": "vm23",
+    "typ": "reihenfolge",
+    "kann": 6,
+    "frage": "Ordne die drei Arten der Prokura nach Umfang (größte zuerst).",
+    "schritte": [
+     "Einzelprokura",
+     "Filialprokura",
+     "Gesamtprokura"
+    ]
+   },
+   {
+    "id": "vm24",
+    "typ": "reihenfolge",
+    "kann": 6,
+    "frage": "Ordne nach Umfang (größte zuerst).",
+    "schritte": [
+     "Filialprokura",
+     "Gesamtprokura",
+     "Allgemeine Handlungsvollmacht",
+     "Artvollmacht",
+     "Einzelvollmacht"
+    ]
+   },
+   {
+    "id": "vm25",
+    "typ": "wahl",
+    "kann": 6,
+    "frage": "Welche Vollmacht darf jemand mit Artvollmacht erteilen?",
+    "optionen": [
+     "Nur eine Einzelvollmacht",
+     "Eine allgemeine Handlungsvollmacht",
+     "Eine Gesamtprokura"
+    ],
+    "richtig": 0,
+    "erklaerung": "Jede Vollmacht kann nur untergeordnete Vollmachten erteilen."
+   }
+  ]
+ }
+];
+</script>
+
+<script>
+{
+const E = Object.assign({rundeGroesse:12,kontrollQuote:0.4,rateFragen:2,maxVersuche:3}, typeof EINSTELLUNGEN==='object'?EINSTELLUNGEN:{});
+const TAG = 864e5, STUFEN = [1,1,3,7,21];
+const TYPNAME = {blitz:'Blitzkarte',wahl:'3er-Wahl',wisch:'Richtig oder falsch?',paare:'Paare finden',ausreisser:'Was passt nicht?',luecke:'Baustein-Lücke',warum:'Warum-Karte',istdas:'Ist das ein …?',folge:'Was folgt daraus?',koerbe:'Zwei Körbe',reihenfolge:'Reihenfolge'};
+const app = document.getElementById('app');
+const mem = {};
+let R = null;
+
+/* Farbschema: Einstellung des Viewers oder des Geräts */
+const dm = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+const thema = () => { const t = document.documentElement.getAttribute('data-theme'); document.documentElement.classList.toggle('nacht', t==='dark' || (!t && !!dm && dm.matches)); };
+thema();
+const themaBeobachter = new MutationObserver(thema);
+themaBeobachter.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if (dm && dm.addEventListener) dm.addEventListener('change', thema);
+
+/* Hilfen */
+const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mische = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const heute = () => { const d=new Date(); d.setHours(0,0,0,0); return d.getTime(); };
+const knoepfe = (arr, cls) => arr.map((t,i)=>`<button class="${cls||'opt'}" data-i="${i}">${esc(t)}</button>`).join('');
+const $ = (s, el) => (el||document).querySelector(s);
+const $$ = (s, el) => Array.from((el||document).querySelectorAll(s));
+
+/* Speicher (nur auf diesem Gerät) */
+const KEY = id => 'denkhappen:v1:' + id;
+function lade(id){ if (mem[id]) return mem[id]; let s=null; try { s = JSON.parse(localStorage.getItem(KEY(id))); } catch(e){} mem[id] = (s && s.karten) ? s : {karten:{}}; return mem[id]; }
+function speichere(id){ try { localStorage.setItem(KEY(id), JSON.stringify(mem[id])); } catch(e){} }
+function karten(t){ return t.karten.map((k,i)=>Object.assign({}, k, {_id: k.id || (k.typ+'-'+i)})); }
+function faellig(t){ const st=lade(t.id), n=Date.now(); return karten(t).filter(k=>{ const s=st.karten[k._id]; return !s || s.due<=n; }); }
+function stand(t){ const st=lade(t.id), ks=karten(t); return t.kannSaetze.map((txt,i)=>{ const m=ks.filter(k=>k.kann===i+1); const box=k=>(st.karten[k._id]||{}).box||0; return {txt, n:m.length, ges:m.filter(k=>box(k)>=2).length}; }); }
+function naechste(t){ const st=lade(t.id); const d=Object.values(st.karten).map(s=>s.due).filter(x=>x>Date.now()); if(!d.length) return ''; const tage=Math.max(1,Math.round((Math.min.apply(null,d)-heute())/TAG)); return tage===1?'morgen':'in '+tage+' Tagen'; }
+function setzeHash(id){ try { if (id) { if (location.hash!=='#'+id) location.hash=id; } else if (location.hash) history.replaceState(null,'',location.pathname+location.search); } catch(e){} }
+
+function ksListe(t){ return `<ul class="ks">${stand(t).map((s,i)=>`<li>${i+1}. ${esc(s.txt)}<span class="balken"><i style="width:${s.n?s.ges/s.n*100:0}%"></i></span><small>${s.ges} von ${s.n} Häppchen gesichert</small></li>`).join('')}</ul>`; }
+
+/* Fenster für Info und Optionen */
+let letzterFokus=null;
+function schliesse(){ const m=$('#modal'); if(m){ m.remove(); try{ letzterFokus&&letzterFokus.focus(); }catch(e){} } }
+function fenster(titel, inhalt, binde){
+  schliesse(); letzterFokus=document.activeElement;
+  const m=document.createElement('div'); m.className='modal'; m.id='modal';
+  m.innerHTML=`<div class="sheet glas" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="sheetkopf"><h2 id="mt">${esc(titel)}</h2><button class="x" aria-label="Schließen">✕</button></div>${inhalt}</div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click',e=>{ if(e.target===m) schliesse(); });
+  $('.x',m).onclick=schliesse; if(binde) binde(m);
+  try{ $('.x',m).focus(); }catch(e){}
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') schliesse(); });
+
+/* Übersicht */
+function zeigeStart(){
+  schliesse(); R=null; setzeHash('');
+  if (!THEMEN.length) { app.innerHTML = `<header class="kopf wrap"><h1>Denkhappen</h1><p class="unter">Kurz denken. Antippen. Behalten.</p></header><main class="wrap"><section class="glas panel"><h2>Noch keine Themen</h2><p style="margin:0">Trage Themen im Block BAUKASTEN oben im Code ein.</p></section></main>`; return; }
+  app.innerHTML = `<header class="kopf wrap"><div class="kopfzeile"><h1>Denkhappen</h1><button class="pill" id="info">So geht's</button></div><p class="unter">Kurz denken. Antippen. Behalten.</p></header>
+  <main class="wrap"><div class="themen">${THEMEN.map((t,i)=>{ const s=stand(t), n=s.reduce((a,b)=>a+b.n,0), g=s.reduce((a,b)=>a+b.ges,0), f=faellig(t).length;
+    return `<button class="thema glas" data-i="${i}"><span class="tkopf"><span class="tt">${esc(t.titel)}</span>${f?`<span class="badge">${f} fällig</span>`:'<span class="badge leer">erledigt</span>'}</span><span class="tb">${esc(t.beschreibung||'')}</span><span class="balken"><i style="width:${n?g/n*100:0}%"></i></span><span class="tm">${g} von ${n} Häppchen gesichert</span></button>`; }).join('')}</div>
+  <p class="fuss">Dein Fortschritt bleibt auf diesem Gerät in diesem Browser.</p></main>`;
+  $$('.thema').forEach(b=>b.onclick=()=>zeigeThema(THEMEN[+b.dataset.i]));
+  $('#info').onclick=()=>fenster('So funktioniert Denkhappen',`<ul class="infol">
+    <li><b>Abrufen statt lesen.</b> Wer sich erinnern muss, behält länger als nach erneutem Lesen.</li>
+    <li><b>Mit Pausen wiederholen.</b> Karten kommen nach 1, 3 und 7 Tagen wieder.</li>
+    <li><b>Sicher oder geraten?</b> Fehler, bei denen du dir sicher warst, merkst du dir nach der Korrektur besonders gut.</li>
+    <li><b>Fehler sind erlaubt.</b> Falsche Karten kommen in der Runde noch einmal, bis sie sitzen.</li></ul>`);
+}
+
+/* Themenseite */
+function eigeneSeite(){ try { return window.self===window.top && /^https?:/.test(location.protocol); } catch(e){ return false; } }
+function zeigeThema(t){
+  schliesse(); R=null; setzeHash(t.id); window.scrollTo(0,0);
+  const f=faellig(t).length, n=Math.min(f,E.rundeGroesse), nx=naechste(t), s=stand(t), tot=s.reduce((a,b)=>a+b.n,0), g=s.reduce((a,b)=>a+b.ges,0);
+  app.innerHTML = `<header class="kopf wrap"><div class="kopfzeile"><button class="zurueck" id="zur">‹ Alle Themen</button><button class="pill" id="opt">Optionen</button></div><h1>${esc(t.titel)}</h1>${t.beschreibung?`<p class="unter">${esc(t.beschreibung)}</p>`:''}</header>
+  <main class="wrap stapel"><section class="glas heute">${n?`<p class="gross">${n}</p><p class="heute-t">Häppchen für heute · etwa ${Math.max(2,Math.round(n*0.45))} Minuten</p><button class="haupt" id="los">Runde starten</button>`:`<p class="fett">Für heute alles geschafft.</p><p class="leise" style="margin:0">${nx?'Nächste Wiederholung '+nx+'.':'Alle Häppchen sind gesichert.'}</p>`}</section>
+  <section class="glas panel"><h2>Deine Kann-Sätze <span class="leise">${g}/${tot} gesichert</span></h2>${ksListe(t)}</section></main>`;
+  $('#zur').onclick=zeigeStart;
+  if ($('#los')) $('#los').onclick=()=>starteRunde(t,false);
+  $('#opt').onclick=()=>{
+    const url=location.href.split('#')[0]+'#'+t.id;
+    fenster('Optionen',`<div class="optliste"><button class="zweit" id="frei"><b>Freie Übungsrunde</b><span>${E.rundeGroesse} zufällige Häppchen; der Wiederholungsplan bleibt gleich</span></button>
+    ${eigeneSeite()?`<button class="zweit" id="link"><b>Link zu diesem Thema kopieren</b><span id="lt">${esc(url)}</span></button>`:''}
+    <button class="zweit gefahr" id="reset"><b>Fortschritt zurücksetzen</b><span>Löscht den Lernstand dieses Themas auf diesem Gerät</span></button></div>`, m=>{
+      $('#frei',m).onclick=()=>{ schliesse(); starteRunde(t,true); };
+      if ($('#link',m)) $('#link',m).onclick=()=>{ const ok=()=>{ $('#lt',m).textContent='Kopiert: '+url; }; try { navigator.clipboard.writeText(url).then(ok,()=>{ $('#lt',m).textContent=url+' (bitte markieren und kopieren)'; }); } catch(e){} };
+      let scharf=false;
+      $('#reset',m).onclick=e=>{ const b=e.currentTarget; if(!scharf){ scharf=true; $('b',b).textContent='Wirklich löschen? Nochmal tippen.'; setTimeout(()=>{ scharf=false; if(b.isConnected) $('b',b).textContent='Fortschritt zurücksetzen'; },4000); return; } mem[t.id]={karten:{}}; speichere(t.id); zeigeThema(t); };
+    });
+  };
+}
+
+/* Runde */
+function entzerre(a){ for(let i=1;i<a.length;i++){ if(a[i].typ===a[i-1].typ){ const j=a.findIndex((x,jj)=>jj>i && x.typ!==a[i-1].typ && (!a[i+1] || x.typ!==a[i+1].typ)); if(j>0){ const h=a[i]; a[i]=a[j]; a[j]=h; } } } return a; }
+function starteRunde(t, frei){
+  const st=lade(t.id), alle=karten(t), n=Date.now();
+  let pool;
+  if (frei) pool = mische(alle).slice(0,E.rundeGroesse);
+  else {
+    const alt = alle.filter(k=>st.karten[k._id] && st.karten[k._id].due<=n).sort((a,b)=>st.karten[a._id].due-st.karten[b._id].due);
+    const neu = alle.filter(k=>!st.karten[k._id]);
+    pool = alt.concat(neu).slice(0,E.rundeGroesse);
+  }
+  if (!pool.length) return zeigeThema(t);
+  pool = entzerre(mische(pool));
+  if (!frei && Object.keys(st.karten).length===0) pool.slice(0,E.rateFragen).forEach(k=>k._rate=true);
+  R = {t, frei, queue:pool.map(k=>({k, versuch:1})), gesamt:pool.length, erledigt:0, erst:{}, ueber:0};
+  zeigeKarte();
+}
+function zeigeKarte(){
+  if (!R.queue.length) return zeigeEnde();
+  const {k, versuch} = R.queue[0];
+  window.scrollTo(0,0);
+  app.innerHTML = `<header class="rkopf"><button class="zu" id="zu" aria-label="Runde beenden">✕</button><div class="fort" role="progressbar" aria-valuemin="0" aria-valuemax="${R.gesamt}" aria-valuenow="${R.erledigt}"><i style="width:${R.erledigt/R.gesamt*100}%"></i></div><span class="zahl">${R.erledigt}/${R.gesamt}</span></header>
+  <main class="buehne"><article class="karte glas" id="karte"><div class="kmeta"><span class="typ">${TYPNAME[k.typ]||k.typ}</span><span>Kann-Satz ${k.kann}</span></div>
+  ${k._rate?'<p class="rate">Rate-Frage</p>':''}${versuch>1?'<p class="nochmal">Noch ein Anlauf</p>':''}<div id="inhalt"></div></article><div id="rueck" aria-live="polite"></div></main>`;
+  $('#zu').onclick=()=>zeigeThema(R.t);
+  const r = RENDER[k.typ];
+  if (!r) { $('#inhalt').innerHTML='<p>Unbekannter Kartentyp.</p>'; return fertig(k,'richtig',{}); }
+  r(k, $('#inhalt'), (erg, info)=>fertig(k, erg, info||{}));
+}
+function plane(k, erg){
+  const st=lade(R.t.id), s=st.karten[k._id]||{box:0};
+  if (erg==='richtig') s.box=Math.min((s.box||0)+1,4); else if (erg==='falsch') s.box=0;
+  s.due=heute()+STUFEN[s.box]*TAG; s.zuletzt=Date.now(); st.karten[k._id]=s; speichere(R.t.id);
+}
+function fertig(k, erg, info){
+  const eintrag=R.queue[0];
+  if (!(k._id in R.erst)) { R.erst[k._id]=erg; if (info.ueber) R.ueber++; if (!R.frei) plane(k, erg); }
+  const wieder = erg!=='richtig' && eintrag.versuch < E.maxVersuche;
+  $('#karte').classList.add('zu-ende');
+  const titel = info.titel || {richtig:'Richtig!', halb:'Fast!', falsch:'Noch nicht.'}[erg];
+  $('#rueck').innerHTML = `<div class="fb glas ${erg}">${info.ueber?'<p class="ub">Überraschung! Du warst dir sicher. Genau das merkt man sich jetzt besonders gut.</p>':''}<p class="ft">${esc(titel)}</p>${info.loesung?`<p class="fl">${esc(info.loesung)}</p>`:''}${k.erklaerung?`<p class="fe">${esc(k.erklaerung)}</p>`:''}${wieder?'<p class="fw">Kommt am Ende der Runde noch einmal.</p>':''}<button class="haupt" id="weiter">Weiter</button></div>`;
+  const w=$('#weiter');
+  w.onclick=()=>{ R.queue.shift(); if (wieder) { k._rate=false; R.queue.push({k, versuch:eintrag.versuch+1}); } else R.erledigt++; zeigeKarte(); };
+  try { w.focus({preventScroll:true}); } catch(e){}
+  setTimeout(()=>{ try { $('#rueck').scrollIntoView({block:'nearest',behavior:'smooth'}); } catch(e){} }, 60);
+}
+function zeigeEnde(){
+  const t=R.t, w=Object.values(R.erst), r=w.filter(x=>x==='richtig').length, more=faellig(t).length;
+  app.innerHTML = `<header class="kopf wrap"><div class="kopfzeile"><button class="zurueck" id="zur">‹ ${esc(t.titel)}</button></div></header>
+  <main class="wrap stapel"><section class="ende glas"><h2>Runde geschafft!</h2><p class="gross">${r}/${R.gesamt}</p><p>beim ersten Versuch richtig</p>${R.ueber?`<p class="leise">${R.ueber} Überraschung${R.ueber>1?'en':''}: Die merkst du dir jetzt besonders gut.</p>`:''}
+  <p class="leise">${R.frei?'Freie Runde: Dein Wiederholungsplan bleibt gleich.':'Die Häppchen kommen nach 1, 3 und 7 Tagen wieder. Schau morgen kurz rein.'}</p>
+  ${!R.frei&&more?`<button class="haupt" id="nochmal" style="margin-top:18px">Nächste Runde · ${Math.min(more,E.rundeGroesse)} Häppchen</button>`:`<button class="haupt" id="ueb" style="margin-top:18px">Fertig</button>`}</section>
+  <section class="glas panel"><h2>Deine Kann-Sätze</h2>${ksListe(t)}</section></main>`;
+  $('#zur').onclick=()=>zeigeThema(t);
+  if ($('#ueb')) $('#ueb').onclick=()=>zeigeThema(t);
+  if ($('#nochmal')) $('#nochmal').onclick=()=>starteRunde(t,false);
+}
+
+/* ===== Kartentypen ===== */
+function rWahl(k, el, done){
+  const o = mische(k.optionen.map((t,i)=>({t, ok:i===k.richtig})));
+  el.innerHTML = `${k.fall?`<p class="fall">${esc(k.fall)}</p>`:''}<h2 class="frage">${esc(k.frage)}</h2><div class="opts">${knoepfe(o.map(x=>x.t))}</div>
+  <div class="sicher" hidden><p>Wie sicher bist du?</p><div class="zwei"><button data-s="1">Sicher</button><button data-s="0">Geraten</button></div></div>`;
+  let wahl=-1; const bs=$$('.opt',el), sb=$('.sicher',el);
+  bs.forEach(b=>b.onclick=()=>{ wahl=+b.dataset.i; bs.forEach(x=>x.classList.toggle('gewaehlt',x===b)); sb.hidden=false; try{ sb.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){} });
+  $$('button',sb).forEach(b=>b.onclick=()=>{
+    if (wahl<0) return; const sicher=b.dataset.s==='1', ok=o[wahl].ok; sb.hidden=true;
+    bs.forEach((x,i)=>{ x.classList.remove('gewaehlt'); if (o[i].ok) x.classList.add('ok'); else if (i===wahl) x.classList.add('nein'); });
+    if (ok && sicher) done('richtig'); else if (ok) done('halb',{titel:'Richtig geraten. Kommt nochmal, damit es sitzt.'});
+    else done('falsch',{ueber:sicher, loesung:'Richtig: '+o.find(x=>x.ok).t});
+  });
+}
+function rBlitz(k, el, done){
+  el.innerHTML = `<h2 class="frage">${esc(k.frage)}</h2><p class="denk">Antwort im Kopf überlegen, dann aufdecken.</p><button class="haupt" id="auf">Aufdecken</button>
+  <div id="ant" hidden><p class="loesung">${esc(k.antwort)}</p><p class="selbst">Wie lief es?</p><div class="drei"><button data-r="richtig">Gewusst</button><button data-r="halb">Halb</button><button data-r="falsch">Nicht gewusst</button></div></div><div id="kon" hidden></div>`;
+  $('#auf',el).onclick=e=>{ e.target.hidden=true; $('.denk',el).hidden=true; $('#ant',el).hidden=false; };
+  $$('.drei button',el).forEach(b=>b.onclick=()=>{
+    const r=b.dataset.r, kt=k.kontrolle;
+    if (r==='richtig' && kt && Math.random()<E.kontrollQuote) {
+      const o=mische(kt.optionen.map((t,i)=>({t,ok:i===kt.richtig})));
+      $('#ant',el).hidden=true; const kon=$('#kon',el); kon.hidden=false;
+      kon.innerHTML=`<p class="nochmal">Kurze Kontrolle</p><h2 class="frage">${esc(kt.frage||'Welche Antwort passt?')}</h2><div class="opts">${knoepfe(o.map(x=>x.t))}</div>`;
+      $$('.opt',kon).forEach(x=>x.onclick=()=>{ const i=+x.dataset.i; $$('.opt',kon).forEach((y,j)=>{ if(o[j].ok) y.classList.add('ok'); else if(j===i) y.classList.add('nein'); });
+        o[i].ok ? done('richtig',{titel:'Kontrolle bestanden!'}) : done('falsch',{titel:'Kontrolle nicht bestanden.', loesung:'Richtig: '+k.antwort}); });
+    } else done(r);
+  });
+}
+function rWisch(k, el, done){
+  el.innerHTML = `<p class="hinweis" style="margin-top:0">Stimmt die Aussage?</p><div class="wischfeld"><div class="wkarte" id="wk">${esc(k.aussage)}</div></div>
+  <div class="zwei"><button class="nein-b" data-w="0">‹ Falsch</button><button class="ja-b" data-w="1">Richtig ›</button></div><p class="hinweis" style="margin:12px 0 0">Du kannst die Karte auch nach links oder rechts wischen.</p>`;
+  const wk=$('#wk',el); let x0=null, dx=0, aus=false;
+  const entscheide = w => { if (aus) return; aus=true; wk.style.transition='transform .25s'; wk.style.transform=`translateX(${w?90:-90}px) rotate(${w?6:-6}deg)`;
+    const ok = w===!!k.wahr; wk.classList.add(ok?'ok':'nein'); done(ok?'richtig':'falsch',{loesung:'Die Aussage ist '+(k.wahr?'richtig.':'falsch.')}); };
+  wk.addEventListener('pointerdown',e=>{ if(aus) return; x0=e.clientX; dx=0; wk.style.transition='none'; try{ wk.setPointerCapture(e.pointerId); }catch(_){} });
+  wk.addEventListener('pointermove',e=>{ if(x0===null) return; dx=e.clientX-x0; wk.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`; });
+  const los=()=>{ if(x0===null) return; x0=null; if (Math.abs(dx)>80) entscheide(dx>0); else { wk.style.transition='transform .2s'; wk.style.transform=''; } };
+  wk.addEventListener('pointerup',los); wk.addEventListener('pointercancel',los);
+  $$('.zwei button',el).forEach(b=>b.onclick=()=>entscheide(b.dataset.w==='1'));
+}
+function rPaare(k, el, done){
+  const l=k.paare.map((p,i)=>({t:p[0],i})), r=mische(k.paare.map((p,i)=>({t:p[1],i})));
+  const sp=(arr,s)=>arr.map(o=>`<button class="pk" data-s="${s}" data-i="${o.i}">${esc(o.t)}</button>`).join('');
+  el.innerHTML = `<h2 class="frage">${esc(k.frage||'Finde die Paare.')}</h2><p class="hinweis">Tippe links und dann rechts.</p><div class="paare"><div class="sp">${sp(l,'l')}</div><div class="sp">${sp(r,'r')}</div></div>`;
+  let sel=null, fehler=0, gef=0;
+  $$('.pk',el).forEach(b=>b.onclick=()=>{
+    if (b.disabled) return;
+    if (!sel || sel.dataset.s===b.dataset.s) { if (sel) sel.classList.remove('gewaehlt'); sel=b; b.classList.add('gewaehlt'); return; }
+    const a=sel; sel=null;
+    if (a.dataset.i===b.dataset.i) { [a,b].forEach(x=>{ x.classList.remove('gewaehlt'); x.classList.add('ok'); x.disabled=true; }); gef++;
+      if (gef===k.paare.length) done(fehler===0?'richtig':fehler===1?'halb':'falsch', fehler?{titel:'Geschafft, mit '+fehler+' Fehlversuch'+(fehler>1?'en.':'.')}:{}); }
+    else { fehler++; [a,b].forEach(x=>x.classList.add('wackel')); setTimeout(()=>[a,b].forEach(x=>x.classList.remove('wackel','gewaehlt')),450); }
+  });
+}
+function rAus(k, el, done){
+  const o=mische(k.begriffe.map((t,i)=>({t,ok:i===k.richtig})));
+  el.innerHTML = `<h2 class="frage">${esc(k.frage||'Was passt nicht?')}</h2><div class="raster">${knoepfe(o.map(x=>x.t))}</div>`;
+  $$('.opt',el).forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; $$('.opt',el).forEach((x,j)=>{ if(o[j].ok) x.classList.add('ok'); else if(j===i) x.classList.add('nein'); });
+    o[i].ok ? done('richtig') : done('falsch',{loesung:'Passt nicht: '+o.find(x=>x.ok).t}); });
+}
+function rLuecke(k, el, done){
+  const teile=k.text.split(/\{([^}]+)\}/), loes=teile.filter((_,i)=>i%2===1);
+  const kach=mische(loes.concat(k.ablenker||[]).map((t,i)=>({t,id:i}))), slots=loes.map(()=>null);
+  el.innerHTML = `<h2 class="frage">${esc(k.frage||'Fülle die Lücken.')}</h2><p class="lsatz" id="ls"></p><div class="kacheln" id="kc"></div>`;
+  const ls=$('#ls',el), kc=$('#kc',el);
+  const male=()=>{
+    let si=0;
+    ls.innerHTML=teile.map((p,i)=>{ if(i%2===0) return esc(p); const s=si++, v=slots[s]; return `<button class="slot" data-s="${s}" aria-label="Lücke ${s+1}">${v?esc(v.t):'&nbsp;'}</button>`; }).join('');
+    kc.innerHTML=kach.map(o=>`<button class="kachel" data-id="${o.id}"${slots.some(s=>s&&s.id===o.id)?' disabled':''}>${esc(o.t)}</button>`).join('');
+    $$('.slot',ls).forEach(b=>b.onclick=()=>{ slots[+b.dataset.s]=null; male(); });
+    $$('.kachel',kc).forEach(b=>b.onclick=()=>{ const i=slots.indexOf(null); if(i<0) return; slots[i]=kach.find(o=>o.id===+b.dataset.id); male(); if(slots.indexOf(null)<0) pruefe(); });
+  };
+  const pruefe=()=>{
+    const f=slots.filter((s,i)=>s.t!==loes[i]).length;
+    $$('.slot',ls).forEach((b,i)=>b.classList.add(slots[i].t===loes[i]?'ok':'nein'));
+    done(f===0?'richtig':(f===1&&loes.length>=3)?'halb':'falsch', f?{loesung:'Richtig: '+teile.join('')}:{});
+  };
+  male();
+}
+function rWarum(k, el, done){
+  const o1=mische(k.optionen.map((t,i)=>({t,ok:i===k.richtig}))), o2=mische(k.gruende.map((t,i)=>({t,ok:i===k.grundRichtig})));
+  el.innerHTML = `<h2 class="frage">${esc(k.frage)}</h2><div class="opts" id="s1">${knoepfe(o1.map(x=>x.t))}</div><div id="s2" hidden><h3 class="warum">Warum?</h3><div class="opts">${knoepfe(o2.map(x=>x.t))}</div></div>`;
+  let a1=null;
+  const markiere=(box,o,i)=>$$('.opt',box).forEach((x,j)=>{ x.disabled=true; if(o[j].ok) x.classList.add('ok'); else if(j===i) x.classList.add('nein'); });
+  $$('#s1 .opt',el).forEach(b=>b.onclick=()=>{ if(a1!==null) return; const i=+b.dataset.i; a1=o1[i].ok; markiere($('#s1',el),o1,i); const s2=$('#s2',el); s2.hidden=false; try{ s2.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){} });
+  $$('#s2 .opt',el).forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, a2=o2[i].ok; markiere($('#s2',el),o2,i); const n=(a1?1:0)+(a2?1:0);
+    done(n===2?'richtig':n===1?'halb':'falsch', n<2?{loesung:'Richtig: '+o1.find(x=>x.ok).t+', weil: '+o2.find(x=>x.ok).t}:{}); });
+}
+function rKoerbe(k, el, done){
+  const it=mische(k.begriffe.map(b=>({t:b[0],z:b[1]}))), fehler=[]; let i=0;
+  el.innerHTML = `<h2 class="frage">${esc(k.frage)}</h2><div class="korbziel"><p class="kz" id="kz"></p><p class="kn" id="kn"></p></div>
+  <div class="koerbe">${k.koerbe.map((n,z)=>`<button class="korb" data-z="${z}"><b>${esc(n)}</b><span class="inh"></span></button>`).join('')}</div>`;
+  const kz=$('#kz',el), kn=$('#kn',el);
+  const zeige=()=>{ kz.textContent=it[i].t; kn.textContent=(i+1)+' von '+it.length+' · tippe auf den passenden Korb'; };
+  zeige();
+  $$('.korb',el).forEach(b=>b.onclick=()=>{
+    if (i>=it.length) return;
+    const z=+b.dataset.z, x=it[i], ok=x.z===z, ch=document.createElement('span');
+    ch.className='chip '+(ok?'ok':'nein'); ch.textContent=x.t; $('.inh',b).appendChild(ch); if(!ok) fehler.push(x); i++;
+    if (i<it.length) zeige(); else { kz.textContent='Fertig sortiert.'; kn.textContent=''; const f=fehler.length;
+      done(f===0?'richtig':f===1?'halb':'falsch', f?{loesung:'Richtig wäre: '+fehler.map(y=>y.t+' → '+k.koerbe[y.z]).join(' · ')}:{}); }
+  });
+}
+function rReihe(k, el, done){
+  let o=mische(k.schritte.map((t,i)=>({t,i}))), tries=0;
+  while (o.length>1 && o.every((x,j)=>x.i===j) && tries++<10) o=mische(o);
+  const w=[];
+  el.innerHTML = `<h2 class="frage">${esc(k.frage||'Bring die Schritte in die richtige Reihenfolge.')}</h2><p class="hinweis">Tippe die Schritte der Reihe nach an. Nochmal tippen nimmt die Nummer weg.</p><div class="reihe" id="rh"></div>`;
+  const rh=$('#rh',el);
+  const male=()=>{
+    rh.innerHTML=o.map((x,j)=>{ const p=w.indexOf(j); return `<button class="rk${p>=0?' gesetzt':''}" data-j="${j}"><span class="nr">${p>=0?p+1:''}</span><span>${esc(x.t)}</span></button>`; }).join('');
+    $$('.rk',rh).forEach(b=>b.onclick=()=>{ const j=+b.dataset.j, p=w.indexOf(j); if(p>=0) w.splice(p,1); else w.push(j); male(); if(w.length===o.length) pruefe(); });
+  };
+  const pruefe=()=>{
+    const btn=$$('.rk',rh); let n=0;
+    w.forEach((j,pos)=>{ const ok=o[j].i===pos; if(ok) n++; btn[j].classList.add(ok?'ok':'nein'); });
+    const erg=n===o.length?'richtig':n>=o.length-2?'halb':'falsch';
+    done(erg, erg!=='richtig'?{loesung:'Richtig: '+k.schritte.map((s,x)=>(x+1)+'. '+s).join('  ')}:{});
+  };
+  male();
+}
+const RENDER={blitz:rBlitz,wahl:rWahl,istdas:rWahl,folge:rWahl,wisch:rWisch,paare:rPaare,ausreisser:rAus,luecke:rLuecke,warum:rWarum,koerbe:rKoerbe,reihenfolge:rReihe};
+
+/* Start: #themen-id öffnet ein Thema direkt */
+const start=()=>{ const id=decodeURIComponent((location.hash||'').slice(1)); const t=THEMEN.find(x=>x.id===id); if (t) { if (!R || R.t!==t) zeigeThema(t); } else if (!id && R===null) zeigeStart(); };
+window.addEventListener('hashchange', ()=>{ const id=(location.hash||'').slice(1); const t=THEMEN.find(x=>x.id===id); if (t && !R) zeigeThema(t); else if (!id && !R) zeigeStart(); });
+const id0=decodeURIComponent((location.hash||'').slice(1)), t0=THEMEN.find(x=>x.id===id0);
+t0 ? zeigeThema(t0) : zeigeStart();
+}
+</script>
+</body>
+</html>
