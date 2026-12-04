@@ -277,9 +277,9 @@ const THEMEN = [
     "id": "ba35",
     "typ": "wisch",
     "kann": 1,
-    "aussage": "Im dualen System zahlt der Staat die Hälfte der Ausbildungsvergütung.",
+    "aussage": "„Dual“ bedeutet, dass man in der Ausbildung gleichzeitig zwei Berufe lernt.",
     "wahr": false,
-    "erklaerung": "„Dual“ meint die zwei Lernorte Betrieb und Berufsschule, die Vergütung zahlt der Betrieb."
+    "erklaerung": "„Dual“ meint die zwei Lernorte Betrieb und Berufsschule."
    },
    {
     "id": "ba04",
@@ -289,19 +289,19 @@ const THEMEN = [
     "paare": [
      [
       "Ausbildungsordnung",
-      "Berufsbezeichnung, Dauer, Prüfungsanforderungen"
+      "Dauer und Prüfungsanforderungen des Berufs"
      ],
      [
       "Ausbildungsrahmenplan",
-      "betriebliche Inhalte sachlich und zeitlich gegliedert"
+      "was der Betrieb wann vermitteln muss"
      ],
      [
       "Rahmenlehrplan",
-      "Berufsschule, gegliedert in Lernfelder"
+      "Unterrichtsinhalte der Berufsschule"
      ],
      [
       "Betrieblicher Ausbildungsplan",
-      "individueller Plan für jeden Azubi"
+      "persönlicher Plan für jeden Azubi"
      ]
     ]
    },
@@ -350,7 +350,7 @@ const THEMEN = [
     "id": "ba36",
     "typ": "wahl",
     "kann": 2,
-    "frage": "Welches Regelwerk legt Berufsbezeichnung, Ausbildungsdauer und Prüfungsanforderungen fest?",
+    "frage": "Wo steht, wie lange die Ausbildung dauert und was geprüft wird?",
     "optionen": [
      "Die Ausbildungsordnung",
      "Das Berufsbildungsgesetz",
@@ -460,8 +460,8 @@ const THEMEN = [
     "frage": "Wie kann er kündigen?",
     "optionen": [
      "Schriftlich, 4 Wochen Frist, mit Grund",
-     "Mündlich und ohne Kündigungsfrist",
-     "Gar nicht, nur der Betrieb darf kündigen"
+     "Schriftlich, 2 Wochen Frist, ohne Grund",
+     "Mündlich zum Monatsende"
     ],
     "richtig": 0,
     "erklaerung": "Nach der Probezeit kann der Azubi bei Berufsaufgabe schriftlich mit 4 Wochen Frist unter Angabe des Grundes kündigen."
@@ -470,7 +470,7 @@ const THEMEN = [
     "id": "ba39",
     "typ": "folge",
     "kann": 3,
-    "fall": "Nach der bestandenen Prüfung arbeitet Lea am nächsten Tag einfach weiter. Vereinbart wurde nichts.",
+    "fall": "Nach dem Bestehen wird Lea noch zwei Wochen im Betrieb weiterbeschäftigt, ohne dass etwas besprochen wurde.",
     "frage": "Was gilt jetzt?",
     "optionen": [
      "Ein unbefristetes Arbeitsverhältnis entsteht",
@@ -507,11 +507,11 @@ const THEMEN = [
       0
      ],
      [
-      "Gehalt nach einer Übernahme",
+      "Wunschabteilung nach der Ausbildung",
       1
      ],
      [
-      "Noten des Schulzeugnisses",
+      "Hobbys des Azubis",
       1
      ]
     ]
@@ -631,13 +631,13 @@ const THEMEN = [
     "kann": 5,
     "frage": "Was ist keine Pflicht des Azubis?",
     "begriffe": [
-     "Unbezahlte Überstunden leisten",
+     "Kollegen privat beim Umzug helfen",
      "Weisungen befolgen",
      "Berichtsheft führen",
      "Am Berufsschulunterricht teilnehmen"
     ],
     "richtig": 0,
-    "erklaerung": "Unbezahlte Überstunden muss ein Azubi nicht leisten, Mehrarbeit muss vergütet oder ausgeglichen werden."
+    "erklaerung": "Private Gefälligkeiten gehören nicht zu den Pflichten aus dem Ausbildungsvertrag."
    },
    {
     "id": "ba20",
@@ -676,8 +676,8 @@ const THEMEN = [
     "frage": "An wen kann er sich wenden?",
     "optionen": [
      "Ausbildungsberater der IHK",
-     "Die Agentur für Arbeit",
-     "Das Finanzamt"
+     "Die Krankenkasse",
+     "Das Ordnungsamt"
     ],
     "richtig": 0,
     "erklaerung": "Die Ausbildungsberater der IHK überwachen die Ausbildung und helfen bei Konflikten."
@@ -759,12 +759,12 @@ const THEMEN = [
     "id": "ba42",
     "typ": "istdas",
     "kann": 7,
-    "fall": "Finn (17) soll jede zweite Woche bis 21 Uhr im Autohaus arbeiten.",
+    "fall": "Finn (16) soll an Aktionstagen bis 20:45 Uhr bei der Fahrzeugpräsentation helfen.",
     "frage": "Ist das ein Verstoß gegen das JArbSchG?",
     "optionen": [
      "Ja, nach 20 Uhr ist verboten",
-     "Nein, wenn er später anfängt",
-     "Nein, es ist nur jede zweite Woche"
+     "Nein, an Aktionstagen ist das erlaubt",
+     "Nein, wenn er morgens später anfängt"
     ],
     "richtig": 0,
     "erklaerung": "Jugendliche dürfen nur zwischen 6 und 20 Uhr beschäftigt werden."
@@ -797,29 +797,29 @@ const THEMEN = [
     "id": "ba44",
     "typ": "folge",
     "kann": 7,
-    "fall": "Finn ist zu Beginn des Kalenderjahres 17 und bekommt 26 Werktage Urlaub.",
+    "fall": "Finn ist zu Beginn des Kalenderjahres 16 und bekommt 25 Werktage Urlaub.",
     "frage": "Ist das erlaubt?",
     "optionen": [
-     "Ja, mindestens 25 Werktage reichen",
-     "Nein, er braucht 27 Werktage",
-     "Nein, er braucht 30 Werktage"
+     "Nein, er braucht mindestens 27 Werktage",
+     "Ja, 25 Werktage reichen",
+     "Ja, sogar 24 Werktage würden reichen"
     ],
     "richtig": 0,
-    "erklaerung": "Wer zu Jahresbeginn noch nicht 18 ist, hat mindestens 25 Werktage, 26 sind also erlaubt."
+    "erklaerung": "Wer zu Jahresbeginn noch nicht 17 ist, hat mindestens 27 Werktage Urlaub."
    },
    {
     "id": "ba45",
     "typ": "folge",
     "kann": 7,
-    "fall": "Mia (16) hat 5 Unterrichtsstunden, mit Pausen von 7:45 bis 12:15 Uhr. Danach soll sie 4 Stunden arbeiten; sonst arbeitet sie täglich 8 Stunden.",
+    "fall": "Mia (16) hat 4 Unterrichtsstunden, mit Pausen von 8:00 bis 11:30 Uhr. Danach soll sie 5 Stunden arbeiten; sonst arbeitet sie täglich 8 Stunden.",
     "frage": "Ist das erlaubt?",
     "optionen": [
      "Nein, zusammen sind es mehr als 8 Stunden",
      "Ja, die Schulzeit zählt nicht mit",
-     "Ja, bei genau 5 Stunden gibt es keine Grenze"
+     "Ja, bei so wenig Unterricht gibt es keine Grenze"
     ],
     "richtig": 0,
-    "erklaerung": "Schulzeit inkl. Pausen (4,5 h) zählt als Arbeitszeit: 4,5 + 4 = 8,5 h, erlaubt sind 8 h ohne Ausgleich."
+    "erklaerung": "Schulzeit inkl. Pausen (3,5 h) zählt als Arbeitszeit: 3,5 + 5 = 8,5 h, erlaubt sind 8 h ohne Ausgleich."
    },
    {
     "id": "ba46",
@@ -978,19 +978,19 @@ const THEMEN = [
     "frage": "Welche Aussage zu freien Gütern stimmt?",
     "optionen": [
      "Im Überfluss vorhanden, daher ohne Preis",
-     "Vom Staat kostenlos bereitgestellt",
-     "Als Geschenk kostenlos erhalten"
+     "Gerade besonders günstig im Angebot",
+     "Aus der Natur gewonnen, z. B. Erdöl"
     ],
     "richtig": 0,
-    "erklaerung": "Freie Güter wie die Atemluft müssen nicht bewirtschaftet werden; eine öffentliche Straße kostet den Staat sehr wohl Geld."
+    "erklaerung": "Freie Güter wie Atemluft muss man nicht bewirtschaften; Erdöl stammt aus der Natur, ist aber knapp."
    },
    {
     "id": "wi39",
     "typ": "wisch",
     "kann": 2,
-    "aussage": "Ein kostenloses Werbegeschenk des Autohauses ist ein freies Gut.",
+    "aussage": "Ein Gratis-Kaffee im Wartebereich des Autohauses ist ein freies Gut.",
     "wahr": false,
-    "erklaerung": "Das Geschenk ist knapp und wurde bezahlt – nur nicht vom Kunden; frei sind nur Güter im Überfluss."
+    "erklaerung": "Der Kaffee ist knapp und wurde bezahlt – nur nicht vom Kunden; frei sind nur Güter im Überfluss."
    },
    {
     "id": "wi07",
@@ -1052,19 +1052,19 @@ const THEMEN = [
     "paare": [
      [
       "Substitutionsgut",
-      "E-Auto statt Verbrenner"
+      "E-Roller statt Auto"
      ],
      [
       "Komplementärgut",
-      "Benzin zum Auto"
+      "Winterreifen zum Auto"
      ],
      [
       "Investitionsgut",
-      "Hebebühne der Werkstatt"
+      "Reifenmontiermaschine"
      ],
      [
       "Konsumgut",
-      "privat genutzter Pkw"
+      "Autopolitur für den eigenen Wagen"
      ]
     ]
    },
@@ -1073,9 +1073,9 @@ const THEMEN = [
     "typ": "blitz",
     "kann": 3,
     "frage": "Nenne je ein Beispiel mit Auto-Bezug: Substitutions-, Komplementär-, Investitions- und Konsumgut.",
-    "antwort": "Substitutionsgut: E-Auto statt Verbrenner, Bahn oder Fahrrad statt Auto. Komplementärgut: Benzin, Ladestrom, Reifen, Kfz-Versicherung. Investitionsgut: Hebebühne, Vorführwagen, Abschleppwagen. Konsumgut: privat genutzter Pkw, Autowäsche für Privatkunden.",
+    "antwort": "Zum Beispiel – Substitutionsgut: E-Roller oder Zug statt Auto. Komplementärgut: Winterreifen, Scheibenwischer, Autobahnvignette. Investitionsgut: Reifenmontiermaschine, Werkstattwagen des Autohauses. Konsumgut: Autopolitur oder Dachbox für den Privatwagen.",
     "kontrolle": {
-     "frage": "Was ist ein Abschleppwagen des Autohauses?",
+     "frage": "Was ist eine Reifenmontiermaschine in der Werkstatt?",
      "optionen": [
       "Investitionsgut",
       "Konsumgut",
@@ -1160,7 +1160,7 @@ const THEMEN = [
     "id": "wi42",
     "typ": "istdas",
     "kann": 4,
-    "fall": "Die Werkstatt will einen Reifenwechsel mit möglichst wenig Zeitaufwand erledigen.",
+    "fall": "Die Werkstatt will eine Inspektion mit möglichst wenig Material durchführen.",
     "frage": "Welches Prinzip ist das?",
     "optionen": [
      "Minimalprinzip",
@@ -1168,7 +1168,7 @@ const THEMEN = [
      "Nicht erfüllbar"
     ],
     "richtig": 0,
-    "erklaerung": "Das Ziel (ein Reifenwechsel) steht fest, der Einsatz (Zeit) soll möglichst klein sein."
+    "erklaerung": "Das Ziel (eine Inspektion) steht fest, der Einsatz (Material) soll möglichst klein sein."
    },
    {
     "id": "wi43",
@@ -1223,7 +1223,7 @@ const THEMEN = [
     "id": "wi44",
     "typ": "istdas",
     "kann": 5,
-    "fall": "Die Chefin will so viel Umsatz wie möglich und dafür so wenig Werbegeld wie möglich ausgeben.",
+    "fall": "Ein Händler will mit möglichst wenig Personal möglichst viele Autos verkaufen.",
     "frage": "Welches Prinzip ist das?",
     "optionen": [
      "Kein ökonomisches Prinzip – nicht erfüllbar",
@@ -1299,7 +1299,7 @@ const THEMEN = [
     "id": "wi23",
     "typ": "istdas",
     "kann": 7,
-    "fall": "Die Autoland GmbH verkauft Neuwagen und vermittelt Finanzierungen.",
+    "fall": "Die Autoland GmbH verkauft Gebrauchtwagen und bietet Leasingverträge an.",
     "frage": "Zu welchem Sektor gehört sie?",
     "optionen": [
      "Tertiärer Sektor",
@@ -1315,9 +1315,9 @@ const THEMEN = [
     "kann": 7,
     "frage": "Bring die Stufen in die Reihenfolge der Sektoren.",
     "schritte": [
-     "Ein Bergbauunternehmen fördert Eisenerz",
-     "Ein Hersteller montiert daraus Pkw im Werk",
-     "Ein Autohaus verkauft die Pkw an Kunden"
+     "Ein Betrieb fördert Erdöl",
+     "Eine Raffinerie stellt daraus Motoröl her",
+     "Eine Tankstelle verkauft das Motoröl"
     ]
    },
    {
@@ -1381,7 +1381,7 @@ const THEMEN = [
     "id": "wi45",
     "typ": "istdas",
     "kann": 8,
-    "fall": "Tom möchte morgens unabhängig vom Bus zur Arbeit kommen.",
+    "fall": "Tom wünscht sich, im Sommer mehr draußen unterwegs zu sein.",
     "frage": "Was liegt vor?",
     "optionen": [
      "Bedürfnis",
@@ -1942,7 +1942,7 @@ const THEMEN = [
     "id": "uf22",
     "typ": "istdas",
     "kann": 6,
-    "fall": "Lena will allein einen kleinen Reifenhandel gründen, alles selbst entscheiden und hat wenig Kapital.",
+    "fall": "Lena will allein eine kleine mobile Autopflege anbieten, alles selbst entscheiden und hat wenig Kapital.",
     "frage": "Welche Rechtsform passt?",
     "optionen": [
      "e. K.",
@@ -2137,10 +2137,10 @@ const THEMEN = [
     "id": "uf42",
     "typ": "blitz",
     "kann": 10,
-    "frage": "Drei Freunde wollen mitarbeiten, mitentscheiden, nicht privat haften und haben 60.000 €. Rechtsform und drei Argumente?",
-    "antwort": "GmbH: 1. Haftung nur mit dem Gesellschaftsvermögen, das Privatvermögen bleibt geschützt. 2. 60.000 € reichen für das Mindeststammkapital von 25.000 €. 3. Alle drei können als Gesellschafter bzw. Geschäftsführer mitarbeiten und mitentscheiden.",
+    "frage": "Zwei Schwestern gründen eine Fahrzeugaufbereitung, arbeiten beide mit, wollen nicht privat haften und haben 40.000 €. Rechtsform und drei Argumente?",
+    "antwort": "GmbH: 1. Haftung nur mit dem Gesellschaftsvermögen, das Privatvermögen bleibt geschützt. 2. 40.000 € reichen für das Mindeststammkapital von 25.000 €. 3. Beide können als Gesellschafterinnen bzw. Geschäftsführerinnen mitarbeiten und mitentscheiden.",
     "kontrolle": {
-     "frage": "Warum reicht das Kapital der drei Freunde?",
+     "frage": "Warum reicht das Kapital der Schwestern?",
      "optionen": [
       "Das Mindeststammkapital ist 25.000 €",
       "Das Mindestkapital ist 50.000 €",
@@ -2313,8 +2313,8 @@ const THEMEN = [
     "id": "kf38",
     "typ": "folge",
     "kann": 2,
-    "fall": "Frau Ahrens erteilt Herrn Yilmaz am 2. Mai ausdrücklich Prokura. Eingetragen wird sie am 25. Mai, am 10. Mai kauft er ein Diagnosegerät.",
-    "frage": "Ist der Kauf wirksam?",
+    "fall": "Frau Ahrens erteilt Herrn Yilmaz am 2. Mai ausdrücklich Prokura. Eingetragen wird sie am 25. Mai, am 10. Mai unterschreibt er einen Mietvertrag für eine Lagerhalle.",
+    "frage": "Ist der Vertrag wirksam?",
     "optionen": [
      "Ja, die Prokura gilt ab der Erteilung",
      "Nein, erst ab der Eintragung",
@@ -2367,7 +2367,7 @@ const THEMEN = [
     "id": "kf32",
     "typ": "wisch",
     "kann": 3,
-    "aussage": "Wer eine kaufmännische Ausbildung abgeschlossen hat, ist Kaufmann nach HGB.",
+    "aussage": "Wer die Prüfung zum Automobilkaufmann bestanden hat, ist automatisch Kaufmann nach HGB.",
     "wahr": false,
     "erklaerung": "Kaufmann ist, wer ein Handelsgewerbe betreibt, der Berufsabschluss spielt keine Rolle."
    },
@@ -2477,8 +2477,8 @@ const THEMEN = [
     "id": "kf34",
     "typ": "blitz",
     "kann": 5,
-    "frage": "Lisa Brandt: Reifenhandel mit 3 Filialen, 15 Mitarbeitenden, 2 Mio. € Umsatz, Lieferantenkrediten, nicht eingetragen. Kauffrau? Begründe mit drei Kriterien.",
-    "antwort": "Ja, Istkauffrau: Ihr Gewerbe braucht nach Art und Umfang einen kaufmännischen Geschäftsbetrieb – z. B. mehrere Filialen, viele Mitarbeitende, hoher Umsatz, Kredite. Die fehlende Eintragung ändert nichts (deklaratorisch).",
+    "frage": "Lisa Brandt betreibt einen Autoteile-Onlinehandel mit großem Lager, 20 Mitarbeitenden und vielen Lieferantenkrediten; sie ist nicht eingetragen. Kauffrau? Begründe mit drei Kriterien.",
+    "antwort": "Ja, Istkauffrau: Ihr Gewerbe braucht nach Art und Umfang einen kaufmännischen Geschäftsbetrieb – z. B. viele Mitarbeitende, großes Lager bzw. Vermögen, Kredite, vielfältige Geschäftsvorgänge. Die fehlende Eintragung ändert nichts (deklaratorisch).",
     "kontrolle": {
      "frage": "Welche Kaufmannsart liegt vor?",
      "optionen": [
@@ -2556,10 +2556,10 @@ const THEMEN = [
     "id": "kf35",
     "typ": "blitz",
     "kann": 6,
-    "frage": "Nenne zwei Vorteile, wenn Meister Karl sich NICHT eintragen lässt, und erkläre sie.",
-    "antwort": "Es gilt das BGB statt des strengeren HGB; vereinfachte Aufzeichnungen statt Buchführung mit Inventar und Bilanz (spart Zeit und Kosten); keine sofortige Prüf- und Rügepflicht (Mängel bis 2 Jahre reklamierbar); keine Kosten und kein Aufwand für die Eintragung.",
+    "frage": "Nenne zwei Vorteile für einen Kleingewerbetreibenden, sich NICHT ins Handelsregister eintragen zu lassen.",
+    "antwort": "Es gilt das BGB statt des strengeren HGB; einfache Aufzeichnungen statt Buchführung mit Inventar und Bilanz; keine Pflicht, Ware sofort zu prüfen und Mängel sofort zu rügen; keine Kosten für die Eintragung.",
     "kontrolle": {
-     "frage": "Welches Recht gilt für Karl ohne Eintragung?",
+     "frage": "Welches Recht gilt ohne Eintragung?",
      "optionen": [
       "Das BGB",
       "Das HGB",
@@ -2596,7 +2596,7 @@ const THEMEN = [
     "id": "kf31",
     "typ": "wisch",
     "kann": 7,
-    "aussage": "Auch Kleingewerbetreibende ohne Eintragung führen eine Firma.",
+    "aussage": "Ein Kioskbetreiber ohne Handelsregistereintrag hat eine Firma im Sinne des HGB.",
     "wahr": false,
     "erklaerung": "Eine Firma haben nur Kaufleute; ein Ladenschild ist nur eine Geschäftsbezeichnung."
    },
@@ -2722,7 +2722,7 @@ const THEMEN = [
     "id": "kf37",
     "typ": "istdas",
     "kann": 9,
-    "fall": "Lena Roth heiratet und heißt jetzt Wolf. Ihre Firma bleibt „Lena Roth e. Kfr.“.",
+    "fall": "Herr Patsch übernimmt das Geschäft seines Schwiegervaters und führt es als „Pietsch e. K.“ weiter.",
     "frage": "Welcher Grundsatz erlaubt das?",
     "optionen": [
      "Firmenbeständigkeit",
@@ -2730,7 +2730,7 @@ const THEMEN = [
      "Firmenöffentlichkeit"
     ],
     "richtig": 0,
-    "erklaerung": "Die Firma darf bei Namensänderung oder Inhaberwechsel weitergeführt werden."
+    "erklaerung": "Die Firma darf bei einem Inhaberwechsel weitergeführt werden."
    }
   ]
  },
@@ -2980,22 +2980,9 @@ const THEMEN = [
     "id": "vm28",
     "typ": "wisch",
     "kann": 4,
-    "aussage": "Die Handlungsvollmacht wird wie die Prokura ins Handelsregister eingetragen.",
+    "aussage": "Für eine Handlungsvollmacht braucht man einen Eintrag im Handelsregister.",
     "wahr": false,
     "erklaerung": "Nur die Prokura wird eingetragen, die Handlungsvollmacht ist formlos."
-   },
-   {
-    "id": "vm31",
-    "typ": "wahl",
-    "kann": 4,
-    "frage": "Wer darf einem Mitarbeiter eine Filialprokura erteilen?",
-    "optionen": [
-     "Nur der Inhaber",
-     "Ein Gesamtprokurist",
-     "Ein Handlungsbevollmächtigter"
-    ],
-    "richtig": 0,
-    "erklaerung": "Prokura erteilen ist ein Grundlagengeschäft, das nur der Inhaber vornehmen darf."
    },
    {
     "id": "vm18",
@@ -3073,9 +3060,9 @@ const THEMEN = [
     "id": "vm26",
     "typ": "wisch",
     "kann": 5,
-    "aussage": "Die Prokura kann intern beschränkt werden, gegenüber Dritten gilt die Beschränkung nicht.",
-    "wahr": true,
-    "erklaerung": "Der Umfang der Prokura ist Dritten gegenüber nicht beschränkbar (§ 50 HGB)."
+    "aussage": "Eine Beschränkung der Prokura kann man ins Handelsregister eintragen, damit sie nach außen gilt.",
+    "wahr": false,
+    "erklaerung": "Der Umfang der Prokura ist Dritten gegenüber nicht beschränkbar; Grenzen gelten nur intern (§ 50 HGB)."
    },
    {
     "id": "vm27",
@@ -3095,15 +3082,15 @@ const THEMEN = [
     "id": "vm29",
     "typ": "istdas",
     "kann": 5,
-    "fall": "Die Werkstatt braucht für einen Kundenauftrag neue Bremsscheiben.",
-    "frage": "Welche Befugnis reicht für die Bestellung?",
+    "fall": "Ein Verkäufer will einen Gebrauchtwagen aus dem Bestand an einen Kunden verkaufen.",
+    "frage": "Welche Befugnis reicht dafür?",
     "optionen": [
      "Handlungsvollmacht",
-     "Erst Prokura",
-     "Nur der Inhaber"
+     "Prokura ist nötig",
+     "Nur der Inhaber darf das"
     ],
     "richtig": 0,
-    "erklaerung": "Ersatzteile bestellen ist ein gewöhnliches Geschäft, dafür reicht Handlungsvollmacht."
+    "erklaerung": "Autos verkaufen ist im Autohaus ein gewöhnliches Geschäft, dafür reicht Handlungsvollmacht."
    },
    {
     "id": "vm30",
@@ -3112,9 +3099,9 @@ const THEMEN = [
     "fall": "Das Autohaus braucht dringend einen Bankkredit. Sondervollmachten wurden nicht erteilt.",
     "frage": "Wer darf den Kredit aufnehmen?",
     "optionen": [
-     "Prokuristen und der Inhaber",
-     "Auch Handlungsbevollmächtigte",
-     "Nur der Inhaber selbst"
+     "Ein Prokurist (oder der Inhaber)",
+     "Jeder mit Handlungsvollmacht",
+     "Ausschließlich der Inhaber"
     ],
     "richtig": 0,
     "erklaerung": "Prokuristen dürfen Kredite aufnehmen, Handlungsbevollmächtigte nur mit Sondervollmacht."
